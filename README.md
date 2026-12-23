@@ -54,7 +54,7 @@ FDownly is a **free, open-source download manager** with a Rust engine and a lig
 - Optional SHA-256, SHA-1 or MD5 check when a download finishes
 - Several mirrors for one file, and Metalink files (`.meta4`, `.metalink`)
 - All files of an "Index of" page, a GitHub release or a Hugging Face repository, or the ones you choose
-- File links from MEGA, MediaFire, Google Drive, Dropbox and Pixeldrain
+- File links from MEGA, MediaFire, Google Drive, Dropbox, Pixeldrain and WeTransfer
 - Streaming video (HLS and DASH) through the browser extension (videos with separate sound, such as most DASH ones, need `ffmpeg` installed)
 - Speed limits per download, per queue and for the whole app
 - HTTP proxy support, from the system or set by hand (not for torrents)

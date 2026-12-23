@@ -10,6 +10,7 @@ mod google;
 mod mediafire;
 mod mega;
 mod pixeldrain;
+mod wetransfer;
 
 #[cfg(test)]
 pub(crate) use mega::encrypt_for_test;
@@ -21,6 +22,7 @@ use google::GoogleLink;
 use mediafire::MediafireLink;
 use mega::MegaLink;
 use pixeldrain::PixeldrainLink;
+use wetransfer::WeTransferLink;
 use reqwest::header;
 use std::path::Path;
 use std::time::Duration;
@@ -103,6 +105,7 @@ pub enum ShareLink {
     Google(GoogleLink),
     Dropbox(DropboxLink),
     Pixeldrain(PixeldrainLink),
+    WeTransfer(WeTransferLink),
 }
 
 impl ShareLink {
@@ -116,6 +119,7 @@ impl ShareLink {
             "drive.google.com" | "docs.google.com" => Some(GoogleLink::parse(&url)?.map(Self::Google)),
             "dropbox.com" => Some(DropboxLink::parse(&url)?.map(Self::Dropbox)),
             "pixeldrain.com" => Some(PixeldrainLink::parse(&url)?.map(Self::Pixeldrain)),
+            "we.tl" | "wetransfer.com" => Some(WeTransferLink::parse(&url)?.map(Self::WeTransfer)),
             _ => browser_only::reason(&url).map(|(site, why)| {
                 Err(FDownlyError::Share(
                     site,
@@ -133,6 +137,7 @@ impl ShareLink {
             Self::Google(link) => link.fetch(client, base).await,
             Self::Dropbox(link) => link.fetch(client, base).await,
             Self::Pixeldrain(link) => link.fetch(client, base).await,
+            Self::WeTransfer(link) => link.fetch(client, base).await,
         }
     }
 
@@ -142,7 +147,7 @@ impl ShareLink {
             Self::Mega(link) => link.handle(),
             Self::Mediafire(link) => link.key(),
             Self::Pixeldrain(link) => link.id(),
-            Self::Google(_) | Self::Dropbox(_) => crate::filename::DEFAULT_FILENAME,
+            Self::Google(_) | Self::Dropbox(_) | Self::WeTransfer(_) => crate::filename::DEFAULT_FILENAME,
         }
     }
 
@@ -161,6 +166,7 @@ impl ShareLink {
             Self::Google(_) => google::NAME,
             Self::Dropbox(_) => dropbox::NAME,
             Self::Pixeldrain(_) => pixeldrain::NAME,
+            Self::WeTransfer(_) => wetransfer::NAME,
         }
     }
 

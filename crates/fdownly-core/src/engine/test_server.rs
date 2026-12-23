@@ -45,6 +45,9 @@ pub struct ServerConfig {
     pub chunk_delay_ms: u64,
     /// Send every request to this address.
     pub redirect: Option<String>,
+    /// Send a GET whose address contains the first text to the second, a path
+    /// on this server.
+    pub redirects: Vec<(&'static str, &'static str)>,
 }
 
 impl ServerConfig {
@@ -68,6 +71,7 @@ impl ServerConfig {
             last_modified: None,
             chunk_delay_ms: 0,
             redirect: None,
+            redirects: Vec::new(),
         }
     }
 }
@@ -86,6 +90,9 @@ pub struct LoggedRequest {
     pub referer: Option<String>,
     pub user_agent: Option<String>,
     pub x_key: Option<String>,
+    pub csrf_token: Option<String>,
+    /// What a POST sent.
+    pub body: Option<String>,
 }
 
 #[derive(Clone)]
@@ -159,7 +166,9 @@ impl TestServer {
         };
         let range = header("range");
         let if_range = header("if-range");
-        self.log.lock().unwrap().push(LoggedRequest {
+        let logged = {
+            let mut log = self.log.lock().unwrap();
+            log.push(LoggedRequest {
             method: method.clone(),
             path: path.clone(),
             range: range.clone(),
@@ -172,7 +181,11 @@ impl TestServer {
             referer: header("referer"),
             user_agent: header("user-agent"),
             x_key: header("x-key"),
-        });
+            csrf_token: header("x-csrf-token"),
+            body: None,
+            });
+            log.len() - 1
+        };
 
         let mut cfg = self.config.lock().unwrap().clone();
         let total = cfg.body.len() as u64;
@@ -195,6 +208,11 @@ impl TestServer {
             return stream.write_all(resp.as_bytes()).await;
         }
 
+        if let Some((_, to)) = cfg.redirects.iter().find(|(part, _)| method == "GET" && path.contains(part)) {
+            let resp = format!("HTTP/1.1 302 Found\r\nLocation: {to}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            return stream.write_all(resp.as_bytes()).await;
+        }
+
         let page = cfg.pages.iter().find(|(part, _)| method == "GET" && path.contains(part));
         if let Some((_, page)) = page {
             let page = page.replace("URL", &self.url);
@@ -207,6 +225,7 @@ impl TestServer {
         if method == "POST" {
             let mut sent = vec![0u8; header("content-length").and_then(|v| v.parse().ok()).unwrap_or(0)];
             stream.read_exact(&mut sent).await?;
+            self.log.lock().unwrap()[logged].body = Some(String::from_utf8_lossy(&sent).into_owned());
             // The last answer is repeated.
             let mut shared = self.config.lock().unwrap().post_answers.clone();
             let answer = shared.remove(0).replace("URL", &self.url);

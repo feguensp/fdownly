@@ -863,6 +863,10 @@ async fn mediafire_says_why_it_refuses() {
 async fn shared(link: &str, body: &[u8], pages: Vec<(&'static str, String)>) -> (Harness, TestServer) {
     let mut cfg = ServerConfig::new(body.to_vec());
     cfg.pages = pages;
+    shared_with(link, cfg).await
+}
+
+async fn shared_with(link: &str, cfg: ServerConfig) -> (Harness, TestServer) {
     let server = TestServer::start(cfg).await;
     let mut h = Harness::new(link).await;
     h.share_base = Some(server.url.trim_end_matches("/file.bin").into());
@@ -890,6 +894,59 @@ async fn dropbox_and_pixeldrain_links_give_the_file() {
         let (mut h, _server) = shared("https://pixeldrain.com/u/abc12345", &body, vec![("/info", info.into())]).await;
         let error = h.run(1, 0).await.unwrap_err();
         assert!(error.starts_with("Pixeldrain: ") && error.contains(expected), "{error}");
+    }
+}
+
+/// A WeTransfer transfer behind a server that plays the site, its API and its
+/// storage. `/t-AbC123` is a short link to the transfer.
+async fn wetransfer(link: &str, body: &[u8], answer: &str) -> (Harness, TestServer) {
+    let mut cfg = ServerConfig::new(body.to_vec());
+    cfg.redirects = vec![("/t-AbC123", "/downloads/0a1b2c/3d4e5f"), ("/t-Gone", "/")];
+    cfg.pages = vec![("/downloads/0a1b2c/", r#"<meta name="csrf-token" content="tok+1">"#.into())];
+    cfg.post_answers = vec![answer.into()];
+    shared_with(link, cfg).await
+}
+
+#[tokio::test]
+async fn wetransfer_links_give_the_transfer() {
+    let body = pattern(3 * MIB + 7);
+    for (link, sent) in [
+        ("https://we.tl/t-AbC123", serde_json::json!({ "intent": "entire_transfer", "security_hash": "3d4e5f" })),
+        ("https://wetransfer.com/downloads/0a1b2c/3d4e5f", serde_json::json!({ "intent": "entire_transfer", "security_hash": "3d4e5f" })),
+        (
+            "https://wetransfer.com/downloads/0a1b2c/99ff/3d4e5f",
+            serde_json::json!({ "intent": "entire_transfer", "security_hash": "3d4e5f", "recipient_id": "99ff" }),
+        ),
+    ] {
+        let (mut h, server) = wetransfer(link, &body, r#"{"direct_link":"URL"}"#).await;
+        h.run(3, 0).await.unwrap();
+        h.assert_completed_exactly(&body);
+        assert_eq!((h.download.segments.len(), &h.download.final_url), (3, &None), "{link}");
+        let post = server.requests().into_iter().find(|r| r.method == "POST").unwrap();
+        assert_eq!(post.path, "/api/v4/transfers/0a1b2c/download");
+        assert_eq!(post.csrf_token.as_deref(), Some("tok+1"));
+        assert_eq!(serde_json::from_str::<serde_json::Value>(post.body.as_deref().unwrap()).unwrap(), sent, "{link}");
+    }
+}
+
+#[tokio::test]
+async fn wetransfer_says_why_it_refuses() {
+    let link = "https://we.tl/t-AbC123";
+    for (link, answer, expected) in [
+        (link, r#"{"message":"Transfer expired"}"#, "does not exist any more"),
+        (link, r#"{"error":"password_required"}"#, "password"),
+        (link, "<html>Are you a robot?</html>", "extension"),
+        (link, r#"{"direct_link":"ftp://x/a.zip"}"#, "extension"),
+        // An old short link that leads to the home page.
+        ("https://we.tl/t-Gone", r#"{"direct_link":"URL"}"#, "does not exist any more"),
+    ] {
+        let (mut h, server) = wetransfer(link, &pattern(10), answer).await;
+        let error = h.run(1, 0).await.unwrap_err();
+        assert!(error.starts_with("WeTransfer: ") && error.contains(expected), "{answer}: {error}");
+        assert_eq!(h.output(), None);
+        if link.ends_with("Gone") {
+            assert!(server.requests().iter().all(|r| r.method == "GET"), "no transfer, nothing asked");
+        }
     }
 }
 

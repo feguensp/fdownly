@@ -77,7 +77,8 @@ meanwhile is replaced and the download continues. These links cannot be mirrors.
 | MediaFire, Pixeldrain | Checked against the site's SHA-256 |
 | Google Drive | Files shared with everyone. Large ones are not checked for viruses by Google; its warning is accepted. Docs, Sheets and Slides come as `.docx`, `.xlsx` and `.pptx` |
 | Dropbox | Files, and folders as a ZIP |
-| 4shared, GoFile, 1fichier, OneDrive, WeTransfer, SwissTransfer | Not supported: the error says to start the download in the browser, where the extension takes it over |
+| WeTransfer | Short (`we.tl`) and full links. No public API: `wetransfer.rs` opens the transfer's page for its cookies and CSRF token, then asks `/api/v4/transfers/<id>/download` for the address, as the site's button does. A transfer of several files comes as one ZIP |
+| 4shared, GoFile, 1fichier, OneDrive, SwissTransfer | Not supported: the error says to start the download in the browser, where the extension takes it over |
 
 Folder links (except Dropbox's) and files with a password are not supported.
 

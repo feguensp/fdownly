@@ -12,8 +12,6 @@ pub(super) fn reason(url: &url::Url) -> Option<(&'static str, &'static str)> {
         "gofile.io" if first == "d" => ("GoFile", VISITORS),
         "1fichier.com" if url.query().is_some() && first.is_empty() => ("1fichier", VISITORS),
         "1drv.ms" => ("OneDrive", LATER),
-        "we.tl" => ("WeTransfer", LATER),
-        "wetransfer.com" if first == "downloads" => ("WeTransfer", LATER),
         "swisstransfer.com" if first == "d" => ("SwissTransfer", LATER),
         _ => return None,
     })
@@ -30,8 +28,6 @@ mod tests {
             ("https://gofile.io/d/abc", "GoFile"),
             ("https://1fichier.com/?abc&af=1", "1fichier"),
             ("https://1drv.ms/u/s!abc?e=x", "OneDrive"),
-            ("https://we.tl/t-abc", "WeTransfer"),
-            ("https://wetransfer.com/downloads/abc/def", "WeTransfer"),
             ("https://www.swisstransfer.com/d/abc", "SwissTransfer"),
         ] {
             let error = ShareLink::parse(url).unwrap().err().unwrap().to_string();
