@@ -4,6 +4,7 @@
 
 ### ✨ New Features
 
+- Paste a SwissTransfer link (`swisstransfer.com/d/…`) in New Download and choose which of its files to download; they are added as a package. Expired transfers, passwords, download limits and virus checks are explained when they stop a download.
 - Paste a WeTransfer link (`we.tl/…` or `wetransfer.com/downloads/…`) to download the transfer in FDownly, with pause and resume. A transfer of several files comes as one ZIP file. Expired and password-protected transfers say so.
 - **Rename…** and **Move to…** in a download's right-click menu, for finished downloads and for torrents. The file stays in the list, and Open File, Show in Folder and Play keep working at its new name and place. A torrent that is sharing keeps sharing from the new folder. For a torrent with several files, Rename renames its folder; a torrent with a single file renames the file, and goes on sharing it under the new name.
 - Archive extraction has a fourth choice for files that already exist: **Ask me each time**. When an archive would write over files, extraction waits and shows them side by side, with the size and date of the file in the folder and in the archive, and which one is newer or larger. Choose Overwrite, Skip or Keep both for each file, or for all of them. Nothing is written until you continue; cancelling adds nothing to the folder. Choose **Decide later** to answer from Unpack tasks.

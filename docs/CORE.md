@@ -78,7 +78,8 @@ meanwhile is replaced and the download continues. These links cannot be mirrors.
 | Google Drive | Files shared with everyone. Large ones are not checked for viruses by Google; its warning is accepted. Docs, Sheets and Slides come as `.docx`, `.xlsx` and `.pptx` |
 | Dropbox | Files, and folders as a ZIP |
 | WeTransfer | Short (`we.tl`) and full links. No public API: `wetransfer.rs` opens the transfer's page for its cookies and CSRF token, then asks `/api/v4/transfers/<id>/download` for the address, as the site's button does. A transfer of several files comes as one ZIP |
-| 4shared, GoFile, 1fichier, OneDrive, SwissTransfer | Not supported: the error says to start the download in the browser, where the extension takes it over |
+| SwissTransfer | `swisstransfer.rs` uses the API of the site's apps (`swisstransfer.infomaniak.com/api/1`): the transfer's files, then a signed address per file. There is no address for the whole transfer, so `folders.rs` lists its files in New Download; each chosen file is saved as `…/d/<link>#file=<id>`. Errors go by the API's codes (expired, password, download limit, virus check) |
+| 4shared, GoFile, 1fichier, OneDrive | Not supported: the error says to start the download in the browser, where the extension takes it over |
 
 Folder links (except Dropbox's) and files with a password are not supported.
 

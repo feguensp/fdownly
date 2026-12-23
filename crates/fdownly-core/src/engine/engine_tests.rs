@@ -950,6 +950,63 @@ async fn wetransfer_says_why_it_refuses() {
     }
 }
 
+const ST_LINK: &str = "1b2c3d4e-0000-4a5b-8c9d-0123456789ab";
+
+/// A SwissTransfer transfer of `files` (id, path) behind a server that plays
+/// its API and storage. Each file's signed address is the server's file.
+async fn swisstransfer(link: &str, body: &[u8], files: &[(&str, &str)], change: impl FnOnce(&mut ServerConfig)) -> (Harness, TestServer) {
+    let files: Vec<String> =
+        files.iter().map(|(id, path)| format!(r#"{{"id":"{id}","path":"{path}","size":{},"mime_type":null}}"#, body.len())).collect();
+    let mut cfg = ServerConfig::new(body.to_vec());
+    cfg.pages = vec![
+        ("?with=transfer", format!(r#"{{"result":"success","data":{{"id":"x","transfer":{{"title":"T","files":[{}]}}}}}}"#, files.join(","))),
+        ("/files/", r#"{"result":"success","data":{"url":"URL"}}"#.into()),
+    ];
+    change(&mut cfg);
+    shared_with(link, cfg).await
+}
+
+#[tokio::test]
+async fn swisstransfer_links_give_their_file() {
+    let body = pattern(3 * MIB + 11);
+    let whole = format!("https://www.swisstransfer.com/d/{ST_LINK}");
+    let (mut h, server) = swisstransfer(&whole, &body, &[("file-0001", "a.jpg")], |_| {}).await;
+    h.run(3, 0).await.unwrap();
+    h.assert_completed_exactly(&body);
+    assert_eq!((h.download.segments.len(), &h.download.final_url), (3, &None));
+    let asked: Vec<_> = server.requests().into_iter().map(|r| r.path).filter(|p| p.starts_with("/api/1/")).collect();
+    assert_eq!(asked[..2], [format!("/api/1/links/{ST_LINK}?with=transfer"), format!("/api/1/links/{ST_LINK}/files/file-0001")]);
+
+    // One file chosen from several.
+    let chosen = format!("{whole}#file=file-0002");
+    let (mut h, server) = swisstransfer(&chosen, &body, &[("file-0001", "a.jpg"), ("file-0002", "raw/b.cr3")], |_| {}).await;
+    h.run(2, 0).await.unwrap();
+    h.assert_completed_exactly(&body);
+    assert!(server.requests().iter().any(|r| r.path == format!("/api/1/links/{ST_LINK}/files/file-0002")));
+}
+
+#[tokio::test]
+async fn swisstransfer_says_why_it_refuses() {
+    let whole = format!("https://www.swisstransfer.com/d/{ST_LINK}");
+    let refused = |code: &'static str| {
+        move |cfg: &mut ServerConfig| cfg.pages[0].1 = format!(r#"{{"result":"error","error":{{"code":"{code}","description":"x"}}}}"#)
+    };
+    let two = [("file-0001", "a.jpg"), ("file-0002", "b.jpg")];
+    for (link, files, change, expected) in [
+        (whole.clone(), &two[..], Box::new(|_: &mut ServerConfig| {}) as Box<dyn FnOnce(&mut ServerConfig)>, "has 2 files"),
+        (format!("{whole}#file=gone1234"), &two[..], Box::new(|_: &mut ServerConfig| {}), "removed this file"),
+        (whole.clone(), &two[..1], Box::new(refused("transfer_expired")), "does not exist any more"),
+        (whole.clone(), &two[..1], Box::new(refused("access_denied")), "password"),
+        (whole.clone(), &two[..1], Box::new(refused("download_limit_reached")), "as many times"),
+        (whole.clone(), &two[..1], Box::new(|cfg: &mut ServerConfig| cfg.pages[1].1 = "<html>".into()), "extension"),
+    ] {
+        let (mut h, _server) = swisstransfer(&link, &pattern(10), files, change).await;
+        let error = h.run(1, 0).await.unwrap_err();
+        assert!(error.starts_with("SwissTransfer: ") && error.contains(expected), "{link}: {error}");
+        assert_eq!(h.output(), None);
+    }
+}
+
 /// Large Google Drive files come after a page that says they are not checked
 /// for viruses.
 #[tokio::test]

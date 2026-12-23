@@ -10,6 +10,7 @@ mod google;
 mod mediafire;
 mod mega;
 mod pixeldrain;
+pub(crate) mod swisstransfer;
 mod wetransfer;
 
 #[cfg(test)]
@@ -22,6 +23,7 @@ use google::GoogleLink;
 use mediafire::MediafireLink;
 use mega::MegaLink;
 use pixeldrain::PixeldrainLink;
+use swisstransfer::SwissTransferLink;
 use wetransfer::WeTransferLink;
 use reqwest::header;
 use std::path::Path;
@@ -106,6 +108,7 @@ pub enum ShareLink {
     Dropbox(DropboxLink),
     Pixeldrain(PixeldrainLink),
     WeTransfer(WeTransferLink),
+    SwissTransfer(SwissTransferLink),
 }
 
 impl ShareLink {
@@ -120,6 +123,7 @@ impl ShareLink {
             "dropbox.com" => Some(DropboxLink::parse(&url)?.map(Self::Dropbox)),
             "pixeldrain.com" => Some(PixeldrainLink::parse(&url)?.map(Self::Pixeldrain)),
             "we.tl" | "wetransfer.com" => Some(WeTransferLink::parse(&url)?.map(Self::WeTransfer)),
+            "swisstransfer.com" => Some(SwissTransferLink::parse(&url)?.map(Self::SwissTransfer)),
             _ => browser_only::reason(&url).map(|(site, why)| {
                 Err(FDownlyError::Share(
                     site,
@@ -138,6 +142,7 @@ impl ShareLink {
             Self::Dropbox(link) => link.fetch(client, base).await,
             Self::Pixeldrain(link) => link.fetch(client, base).await,
             Self::WeTransfer(link) => link.fetch(client, base).await,
+            Self::SwissTransfer(link) => link.fetch(client, base).await,
         }
     }
 
@@ -147,7 +152,7 @@ impl ShareLink {
             Self::Mega(link) => link.handle(),
             Self::Mediafire(link) => link.key(),
             Self::Pixeldrain(link) => link.id(),
-            Self::Google(_) | Self::Dropbox(_) | Self::WeTransfer(_) => crate::filename::DEFAULT_FILENAME,
+            Self::Google(_) | Self::Dropbox(_) | Self::WeTransfer(_) | Self::SwissTransfer(_) => crate::filename::DEFAULT_FILENAME,
         }
     }
 
@@ -167,6 +172,7 @@ impl ShareLink {
             Self::Dropbox(_) => dropbox::NAME,
             Self::Pixeldrain(_) => pixeldrain::NAME,
             Self::WeTransfer(_) => wetransfer::NAME,
+            Self::SwissTransfer(_) => swisstransfer::NAME,
         }
     }
 

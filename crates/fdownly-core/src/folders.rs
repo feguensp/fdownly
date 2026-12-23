@@ -1,5 +1,5 @@
-//! Every file behind one link: an "Index of" page, a GitHub release or a
-//! Hugging Face repository.
+//! Every file behind one link: an "Index of" page, a GitHub release, a
+//! Hugging Face repository or a SwissTransfer transfer.
 
 use crate::filename::sanitize_filename;
 use crate::packages::sanitize_folder_name;
@@ -57,6 +57,8 @@ pub struct FolderListing {
 enum Place {
     GitHub { repo: String, tag: Option<String> },
     HuggingFace { kind: &'static str, repo: String, revision: String, path: String },
+    /// A transfer's link, without a chosen file.
+    SwissTransfer { link: String },
     /// Only the page itself tells whether it is one.
     Index(Url),
 }
@@ -109,6 +111,15 @@ fn place_of(link: &str) -> Option<Place> {
             _ => return None,
         };
         return Some(Place::HuggingFace { kind, repo: format!("{owner}/{name}"), revision, path });
+    }
+    if host == "swisstransfer.com" {
+        let chosen = url.fragment().is_some_and(|f| f.starts_with("file="));
+        return match (part(0)?, part(1)) {
+            ("d", Some(link)) if !chosen && crate::share::swisstransfer::valid_id(link) => {
+                Some(Place::SwissTransfer { link: link.to_string() })
+            }
+            _ => None,
+        };
     }
     // Without the slash it can be a file.
     (url.path().ends_with('/') && url.query().is_none()).then_some(Place::Index(url))
@@ -302,6 +313,10 @@ impl FDownlyCore {
             Some(Place::HuggingFace { kind, repo, revision, path }) => {
                 hugging_face(&client, kind, &repo, &revision, &path).await?
             }
+            Some(Place::SwissTransfer { link: id }) => {
+                let transfer = crate::share::swisstransfer::transfer(&client.plain(link), &id, None).await?;
+                swisstransfer_files(&id, transfer)
+            }
             Some(Place::Index(url)) => self.crawl(&client, url, deep).await?,
             None => return Err(FDownlyError::InvalidUrl(link.into())),
         };
@@ -429,6 +444,23 @@ impl FDownlyCore {
         }
         Ok(added)
     }
+}
+
+// ---------------------------------------------------------------------------
+// SwissTransfer transfers
+// ---------------------------------------------------------------------------
+
+/// Each file of a transfer, at a link that names it: its address is asked for
+/// when its download starts, as it works for a while only.
+fn swisstransfer_files(link: &str, transfer: crate::share::swisstransfer::Transfer) -> FolderListing {
+    use crate::share::swisstransfer::file_link;
+    let title = transfer.title.filter(|t| !t.trim().is_empty()).unwrap_or_else(|| "SwissTransfer".into());
+    let files = transfer
+        .files
+        .into_iter()
+        .map(|f| FolderFile { url: file_link(link, &f.id), path: f.path, size: f.size, rounded: false, checksum: None })
+        .collect();
+    FolderListing { title, files, subfolders: false, more: false, alternatives: false }
 }
 
 // ---------------------------------------------------------------------------
@@ -603,6 +635,15 @@ mod tests {
         assert_eq!(place_of("https://huggingface.co/docs/hub/"), None);
         assert_eq!(place_of("https://huggingface.co/o"), None);
 
+        let link = "1b2c3d4e-0000-4a5b-8c9d-0123456789ab";
+        let st = Some(Place::SwissTransfer { link: link.into() });
+        assert_eq!(place_of(&format!("https://www.swisstransfer.com/d/{link}")), st);
+        assert_eq!(place_of(&format!("https://swisstransfer.com/d/{link}/#top")), st);
+        // A chosen file is downloaded, not listed again.
+        assert_eq!(place_of(&format!("https://www.swisstransfer.com/d/{link}#file=f1e2d3c4")), None);
+        assert_eq!(place_of("https://www.swisstransfer.com/d/abc"), None);
+        assert_eq!(place_of("https://www.swisstransfer.com/en-gb/"), None);
+
         assert!(matches!(place_of("http://x.test/pub/"), Some(Place::Index(_))));
         for no in ["http://x.test/pub", "http://x.test/a.zip", "http://x.test/?q=1", "ftp://x.test/pub/", "x"] {
             assert_eq!(place_of(no), None, "{no}");
@@ -639,6 +680,25 @@ mod tests {
 
         let shop = "<html><title>My shop</title><a href='a.zip'>a</a></html>";
         assert!(!is_index(shop, shop, &base));
+    }
+
+    #[test]
+    fn a_transfer_becomes_files_that_name_it() {
+        let json = r#"{"title":"Holiday","expires_at":1,"files":[
+            {"id":"f1","path":"a.jpg","size":5,"mime_type":"image/jpeg"},
+            {"id":"f2","path":"raw/b.cr3","size":9}]}"#;
+        let listing = swisstransfer_files("L1", serde_json::from_str(json).unwrap());
+        assert_eq!(listing.title, "Holiday");
+        let files: Vec<_> = listing.files.iter().map(|f| (f.url.as_str(), f.path.as_str(), f.size)).collect();
+        assert_eq!(
+            files,
+            [
+                ("https://www.swisstransfer.com/d/L1#file=f1", "a.jpg", Some(5)),
+                ("https://www.swisstransfer.com/d/L1#file=f2", "raw/b.cr3", Some(9)),
+            ]
+        );
+        let untitled = swisstransfer_files("L1", serde_json::from_str(r#"{"title":" ","files":[]}"#).unwrap());
+        assert_eq!(untitled.title, "SwissTransfer");
     }
 
     #[test]
