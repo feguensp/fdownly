@@ -80,6 +80,12 @@ pub enum FDownlyError {
     #[error("{0}: {1}")]
     Share(&'static str, String),
 
+    /// A transfer on a file-sharing site (named first) needs a password, or
+    /// the one given is `wrong`. `key` names the transfer for
+    /// `FDownlyCore::set_share_password`.
+    #[error("{site}: {}", password_text(.wrong))]
+    SharePassword { site: &'static str, key: String, wrong: bool },
+
     /// The file's temporary address stopped working; the task asks for another.
     #[error("The download address expired")]
     AddressExpired,
@@ -104,6 +110,14 @@ impl FDownlyError {
             FDownlyError::AuthenticationRequired { .. } => true, // Retryable after user provides credentials
             _ => false,
         }
+    }
+}
+
+fn password_text(wrong: &bool) -> &'static str {
+    if *wrong {
+        "the password is wrong"
+    } else {
+        "the transfer is protected by a password"
     }
 }
 

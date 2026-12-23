@@ -395,6 +395,19 @@
     "newQueue": "Neue Warteschlange",
     "pasteLinks": "Links einfügen"
   },
+  "sharePassword": {
+    "desc": "Diese {{site}}-Übertragung ist mit einem Passwort geschützt. Frag den Absender, falls du es nicht hast.",
+    "failed": "Das Passwort konnte nicht verwendet werden",
+    "hide": "Passwort ausblenden",
+    "label": "Passwort",
+    "remember": "Für diese Übertragung merken",
+    "restarted": "Neu gestartete Downloads: {{count}}",
+    "show": "Passwort anzeigen",
+    "title": "Passwort erforderlich",
+    "unlock": "Entsperren",
+    "unlocking": "Wird entsperrt…",
+    "wrong": "Dieses Passwort hat nicht funktioniert. Prüfe es und versuche es erneut."
+  },
   "credentialPrompt": {
     "descPost": "Zum Herunterladen dieser Datei ist eine Anmeldung erforderlich.",
     "descPre": "Der Server unter",

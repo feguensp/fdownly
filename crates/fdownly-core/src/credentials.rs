@@ -7,9 +7,15 @@
 //!   (`secret_location = 'keyring'`). When it does not, the password stays in
 //!   the database and `stored_securely` is false, so the UI can say so.
 //! - Passwords saved by older versions are moved to the store at startup.
+//!
+//! Passwords of file-sharing transfers (SwissTransfer) are kept here too, one
+//! per transfer: for the session, and in the OS store when the user wants them
+//! remembered. They never go back to the UI.
 
 use crate::error::FDownlyError;
-use crate::secrets::{self, login_key};
+use crate::secrets::{self, login_key, share_key};
+use crate::share::ShareLink;
+use fdownly_types::DownloadStatus;
 use crate::FDownlyCore;
 use fdownly_types::SiteCredential;
 use uuid::Uuid;
@@ -20,6 +26,50 @@ fn redacted(mut c: SiteCredential) -> SiteCredential {
 }
 
 impl FDownlyCore {
+    /// The password of the transfer at `url`: given in this session, or
+    /// remembered in the OS store (then kept for the session).
+    pub(crate) async fn share_password(&self, url: &str) -> Option<String> {
+        let key = ShareLink::password_key_of(url)?;
+        if let Some(password) = self.download_manager.share_passwords().lock().get(&key).cloned() {
+            return Some(password);
+        }
+        let stored = share_key(&key);
+        let password = secrets::run(&self.secrets, move |s| if s.available() { s.get(&stored).ok().flatten() } else { None }).await?;
+        self.download_manager.share_passwords().lock().insert(key, password.clone());
+        Some(password)
+    }
+
+    /// Use `password` for the transfer at `url`, and remember it in the OS
+    /// store if asked (when there is one) or forget a remembered one. Its
+    /// downloads that failed for want of it start again; returns how many.
+    pub async fn set_share_password(&self, url: &str, password: &str, remember: bool) -> Result<usize, FDownlyError> {
+        let key = ShareLink::password_key_of(url)
+            .ok_or_else(|| FDownlyError::InvalidOperation("This link does not take a password".into()))?;
+        if password.is_empty() {
+            return Err(FDownlyError::InvalidOperation("Enter the password".into()));
+        }
+        self.download_manager.share_passwords().lock().insert(key.clone(), password.to_string());
+        let (stored, value) = (share_key(&key), password.to_string());
+        let kept = secrets::run(&self.secrets, move |s| match (s.available(), remember) {
+            (false, _) => Ok(()),
+            (true, true) => s.set(&stored, &value),
+            (true, false) => s.delete(&stored),
+        })
+        .await;
+        if let Err(e) = kept {
+            tracing::warn!("Could not keep a transfer's password in the credential store: {e}");
+        }
+
+        let mut retried = 0;
+        for d in self.get_all_downloads().await? {
+            let same = d.status == DownloadStatus::Failed && ShareLink::password_key_of(&d.url).as_deref() == Some(key.as_str());
+            if same && self.retry_download(d.id).await.is_ok() {
+                retried += 1;
+            }
+        }
+        Ok(retried)
+    }
+
     /// Whether passwords can go to the OS credential store on this system.
     pub async fn secret_store_available(&self) -> bool {
         secrets::run(&self.secrets, |s| s.available()).await
@@ -201,6 +251,35 @@ mod tests {
         assert_eq!(SiteCredential::normalize_domain("exa mple.com"), None);
         assert_eq!(SiteCredential::normalize_domain("*"), None);
         assert_eq!(SiteCredential::normalize_domain(""), None);
+    }
+
+    #[tokio::test]
+    async fn a_transfers_password_is_kept_per_transfer() {
+        let store = Arc::new(MemoryStore::new());
+        let (core, dir) = core_with(store.clone()).await;
+        let link = "1b2c3d4e-0000-4a5b-8c9d-0123456789ab";
+        let url = format!("https://www.swisstransfer.com/d/{link}");
+        let stored = share_key(&format!("swisstransfer:{link}"));
+
+        assert_eq!(core.share_password(&url).await, None);
+        assert_eq!(core.set_share_password(&url, "pw1", true).await.unwrap(), 0, "no download waited");
+        assert_eq!(store.get(&stored).unwrap().as_deref(), Some("pw1"));
+        // One of its files uses the same password; another transfer does not.
+        assert_eq!(core.share_password(&format!("{url}#file=file-0001")).await.as_deref(), Some("pw1"));
+        assert_eq!(core.share_password("https://www.swisstransfer.com/d/99999999-0000-4a5b-8c9d-0123456789ab").await, None);
+
+        // After a restart it comes from the store.
+        core.download_manager.share_passwords().lock().clear();
+        assert_eq!(core.share_password(&url).await.as_deref(), Some("pw1"));
+
+        // Not remembered: for this session only, and the old one is forgotten.
+        core.set_share_password(&url, "pw2", false).await.unwrap();
+        assert_eq!(store.get(&stored).unwrap(), None);
+        assert_eq!(core.share_password(&url).await.as_deref(), Some("pw2"));
+
+        assert!(core.set_share_password(&url, "", true).await.is_err());
+        assert!(core.set_share_password("https://example.com/a.zip", "pw", true).await.is_err());
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[tokio::test]

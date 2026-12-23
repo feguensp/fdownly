@@ -15,6 +15,7 @@ import {
   ConfirmDialog,
   BulkDeleteConfirmDialog,
   CredentialPromptDialog,
+  SharePasswordDialog,
 } from "@/components/dialogs";
 import { DropZoneOverlay } from "@/components/DropZoneOverlay";
 import { ContextMenuProvider } from "@/components/ContextMenu";
@@ -281,6 +282,7 @@ function AppContent() {
       <AfterDownloadsDialog />
       <ConfirmDialog />
       <CredentialPromptDialog />
+      <SharePasswordDialog />
       <CreatePackageDialog />
       <RenameDownloadDialog />
       <ArchivePasswordDialog />

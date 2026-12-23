@@ -146,6 +146,27 @@ impl ShareLink {
         }
     }
 
+    /// The name of the transfer's password, for sites whose transfers can
+    /// have one.
+    pub fn password_key(&self) -> Option<String> {
+        match self {
+            Self::SwissTransfer(link) => Some(link.password_key()),
+            _ => None,
+        }
+    }
+
+    /// `password_key` of the link at `url`, if it is one of those.
+    pub fn password_key_of(url: &str) -> Option<String> {
+        Self::parse(url)?.ok()?.password_key()
+    }
+
+    /// The password the user gave for the transfer.
+    pub fn set_password(&mut self, password: Option<String>) {
+        if let Self::SwissTransfer(link) = self {
+            link.set_password(password);
+        }
+    }
+
     /// The name to use when the site gives none.
     pub fn fallback_name(&self) -> &str {
         match self {

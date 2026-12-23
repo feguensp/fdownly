@@ -295,6 +295,7 @@ pub fn run() {
             commands::clear_statistics,
             folders::is_folder_link,
             folders::look_up_folder,
+            folders::set_share_password,
             folders::add_folder,
             player::play_download,
             player::play_elsewhere,

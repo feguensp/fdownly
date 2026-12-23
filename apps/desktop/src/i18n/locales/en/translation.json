@@ -395,6 +395,19 @@
     "newQueue": "New Queue",
     "pasteLinks": "Paste Links"
   },
+  "sharePassword": {
+    "desc": "This {{site}} transfer is protected by a password. Ask the sender if you don't have it.",
+    "failed": "Couldn't use the password",
+    "hide": "Hide password",
+    "label": "Password",
+    "remember": "Remember it for this transfer",
+    "restarted": "Downloads started again: {{count}}",
+    "show": "Show password",
+    "title": "Password needed",
+    "unlock": "Unlock",
+    "unlocking": "Unlocking…",
+    "wrong": "That password didn't work. Check it and try again."
+  },
   "credentialPrompt": {
     "descPost": "requires a login to download this file.",
     "descPre": "The server at",

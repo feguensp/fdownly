@@ -698,6 +698,8 @@ impl FDownlyCore {
         
         // Look up saved credentials for this URL
         let credentials = self.find_credentials_for_download(&download.url).await;
+        // A transfer's remembered password, ready for the task.
+        let _ = self.share_password(&download.url).await;
         
         // Note: manager.resume() already emits DownloadStatusChanged event
         self.download_manager.resume(id, effective_speed_limit, segment_count, max_retries, retry_delay_secs, credentials).await?;

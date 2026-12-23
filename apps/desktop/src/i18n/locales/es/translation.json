@@ -395,6 +395,19 @@
     "newQueue": "Nueva cola",
     "pasteLinks": "Pegar enlaces"
   },
+  "sharePassword": {
+    "desc": "Esta transferencia de {{site}} está protegida con contraseña. Pídesela al remitente si no la tienes.",
+    "failed": "No se pudo usar la contraseña",
+    "hide": "Ocultar contraseña",
+    "label": "Contraseña",
+    "remember": "Recordarla para esta transferencia",
+    "restarted": "Descargas reanudadas: {{count}}",
+    "show": "Mostrar contraseña",
+    "title": "Se necesita una contraseña",
+    "unlock": "Desbloquear",
+    "unlocking": "Desbloqueando…",
+    "wrong": "Esa contraseña no funcionó. Revísala e inténtalo de nuevo."
+  },
   "credentialPrompt": {
     "descPost": "requiere iniciar sesión para descargar este archivo.",
     "descPre": "El servidor en",

@@ -406,6 +406,19 @@
     "newQueue": "Nova fila",
     "pasteLinks": "Colar links"
   },
+  "sharePassword": {
+    "desc": "Esta transferência do {{site}} é protegida por senha. Peça ao remetente se você não a tiver.",
+    "failed": "Não foi possível usar a senha",
+    "hide": "Ocultar senha",
+    "label": "Senha",
+    "remember": "Lembrar para esta transferência",
+    "restarted": "Downloads reiniciados: {{count}}",
+    "show": "Mostrar senha",
+    "title": "Senha necessária",
+    "unlock": "Desbloquear",
+    "unlocking": "Desbloqueando…",
+    "wrong": "Essa senha não funcionou. Verifique e tente de novo."
+  },
   "credentialPrompt": {
     "descPost": "requer um login para baixar este arquivo.",
     "descPre": "O servidor em",

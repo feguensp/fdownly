@@ -91,6 +91,7 @@ pub struct LoggedRequest {
     pub user_agent: Option<String>,
     pub x_key: Option<String>,
     pub csrf_token: Option<String>,
+    pub transfer_password: Option<String>,
     /// What a POST sent.
     pub body: Option<String>,
 }
@@ -182,6 +183,7 @@ impl TestServer {
             user_agent: header("user-agent"),
             x_key: header("x-key"),
             csrf_token: header("x-csrf-token"),
+            transfer_password: header("transfer-password"),
             body: None,
             });
             log.len() - 1

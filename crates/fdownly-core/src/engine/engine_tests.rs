@@ -26,6 +26,8 @@ pub struct Harness {
     pub credentials: Option<(String, String)>,
     /// Stands in for a file-sharing site.
     pub share_base: Option<String>,
+    /// Passwords of file-sharing transfers, as the core gives them.
+    pub share_passwords: super::download_task::SharePasswords,
 }
 
 impl Harness {
@@ -50,7 +52,7 @@ impl Harness {
                 }
             }
         });
-        Self { dir, db, events, download, max_progress, limiter: None, global: RateLimiter::unlimited(), credentials: None, share_base: None }
+        Self { dir, db, events, download, max_progress, limiter: None, global: RateLimiter::unlimited(), credentials: None, share_base: None, share_passwords: Default::default() }
     }
 
     /// Run one task to its end, then reload the download from the database.
@@ -69,7 +71,10 @@ impl Harness {
             0,
             self.credentials.clone(),
         );
-        task = task.with_global_rate_limiter(self.global.clone()).with_share_base(self.share_base.clone());
+        task = task
+            .with_global_rate_limiter(self.global.clone())
+            .with_share_base(self.share_base.clone())
+            .with_share_passwords(self.share_passwords.clone());
         if let Some(limiter) = &self.limiter {
             task = task.with_connection_limiter(limiter.clone());
         }
@@ -996,7 +1001,6 @@ async fn swisstransfer_says_why_it_refuses() {
         (whole.clone(), &two[..], Box::new(|_: &mut ServerConfig| {}) as Box<dyn FnOnce(&mut ServerConfig)>, "has 2 files"),
         (format!("{whole}#file=gone1234"), &two[..], Box::new(|_: &mut ServerConfig| {}), "removed this file"),
         (whole.clone(), &two[..1], Box::new(refused("transfer_expired")), "does not exist any more"),
-        (whole.clone(), &two[..1], Box::new(refused("access_denied")), "password"),
         (whole.clone(), &two[..1], Box::new(refused("download_limit_reached")), "as many times"),
         (whole.clone(), &two[..1], Box::new(|cfg: &mut ServerConfig| cfg.pages[1].1 = "<html>".into()), "extension"),
     ] {
@@ -1005,6 +1009,45 @@ async fn swisstransfer_says_why_it_refuses() {
         assert!(error.starts_with("SwissTransfer: ") && error.contains(expected), "{link}: {error}");
         assert_eq!(h.output(), None);
     }
+}
+
+/// A transfer with a password: its downloads stop and say so, with an event
+/// for the app to ask for it, and go on with the password the user gave.
+#[tokio::test]
+async fn swisstransfer_asks_for_the_transfers_password() {
+    let whole = format!("https://www.swisstransfer.com/d/{ST_LINK}");
+    let body = pattern(2 * MIB + 3);
+    let error = |code: &'static str| {
+        move |cfg: &mut ServerConfig| cfg.pages[0].1 = format!(r#"{{"result":"error","error":{{"code":"{code}","description":"x"}}}}"#)
+    };
+    for (code, wrong, expected) in [
+        ("access_denied", false, "SwissTransfer: the transfer is protected by a password"),
+        ("invalid_password", true, "SwissTransfer: the password is wrong"),
+    ] {
+        let (mut h, server) = swisstransfer(&whole, &body, &[("file-0001", "a.jpg")], error(code)).await;
+        let mut events = h.events.subscribe();
+        // Not retried: only the user can fix it.
+        assert_eq!(h.run(1, 3).await.unwrap_err(), expected);
+        assert_eq!(server.requests().iter().filter(|r| r.path.contains("?with=transfer")).count(), 1, "{code}");
+        assert_eq!(h.output(), None);
+        let asked = loop {
+            match events.recv().await.unwrap() {
+                CoreEvent::SharePasswordRequired { download_id, site, url, wrong } => break (download_id, site, url, wrong),
+                _ => continue,
+            }
+        };
+        assert_eq!(asked, (h.download.id, "SwissTransfer".to_string(), whole.clone(), wrong), "{code}");
+    }
+
+    // With the password, both requests to the API carry it.
+    let (mut h, server) = swisstransfer(&whole, &body, &[("file-0001", "a.jpg")], |_| {}).await;
+    h.share_passwords.lock().insert(format!("swisstransfer:{ST_LINK}"), "p@ss wörd".into());
+    h.run(2, 0).await.unwrap();
+    h.assert_completed_exactly(&body);
+    let api: Vec<_> = server.requests().into_iter().filter(|r| r.path.starts_with("/api/1/")).collect();
+    assert!(!api.is_empty() && api.iter().all(|r| r.transfer_password.as_deref() == Some("p@ss wörd")));
+    // Not to the storage, which has its own signed address.
+    assert!(server.requests().iter().filter(|r| r.path == "/file.bin").all(|r| r.transfer_password.is_none()));
 }
 
 /// Large Google Drive files come after a page that says they are not checked

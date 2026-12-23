@@ -366,6 +366,20 @@ export function setupEventListeners(): () => void {
     }
   }));
 
+  // A transfer (SwissTransfer) needs its password. Its other downloads wait
+  // for the same one, so one prompt is enough.
+  registerListener(listen<CoreEvent>("share-password-required", (event) => {
+    if (isCleanedUp) return;
+    const data = event.payload;
+    if (data.type === "SharePasswordRequired") {
+      const store = useCredentialsStore.getState();
+      const open = store.pendingSharePassword;
+      if (!open || open.url.split("#")[0] !== data.payload.url.split("#")[0] || data.payload.wrong) {
+        store.setPendingSharePassword(data.payload);
+      }
+    }
+  }));
+
   // Mirrors (issue #23): list changes and live per-source activity
   registerListener(listen<CoreEvent>("mirrors-changed", (event) => {
     if (isCleanedUp) return;

@@ -11,3 +11,4 @@ export { ConfirmDialog } from './ConfirmDialog';
 export { DeleteConfirmDialog } from './DeleteConfirmDialog';
 export { BulkDeleteConfirmDialog } from './BulkDeleteConfirmDialog';
 export { CredentialPromptDialog } from './CredentialPromptDialog';
+export { SharePasswordDialog } from './SharePasswordDialog';

@@ -16,6 +16,13 @@ pub async fn look_up_folder(state: State<'_, AppState>, url: String, deep: bool)
     state.with_core_async(|core| async move { core.look_up_folder(&url, deep).await }).await
 }
 
+/// Use a password for a file-sharing transfer, remembered if asked. Its
+/// downloads that waited for it start again; returns how many.
+#[tauri::command]
+pub async fn set_share_password(state: State<'_, AppState>, url: String, password: String, remember: bool) -> Result<usize, String> {
+    state.with_core_async(|core| async move { core.set_share_password(&url, &password, remember).await }).await
+}
+
 #[tauri::command(rename_all = "snake_case")]
 pub async fn add_folder(
     state: State<'_, AppState>,

@@ -51,6 +51,17 @@ pub struct FolderListing {
     pub more: bool,
     /// The files are usually wanted one at a time, like a release's.
     pub alternatives: bool,
+    /// The files are listed once the transfer's password is given.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub password: Option<PasswordNeed>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PasswordNeed {
+    Needed,
+    /// The one given did not work.
+    Wrong,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -314,8 +325,19 @@ impl FDownlyCore {
                 hugging_face(&client, kind, &repo, &revision, &path).await?
             }
             Some(Place::SwissTransfer { link: id }) => {
-                let transfer = crate::share::swisstransfer::transfer(&client.plain(link), &id, None).await?;
-                swisstransfer_files(&id, transfer)
+                let password = self.share_password(link).await;
+                match crate::share::swisstransfer::transfer(&client.plain(link), &id, None, password.as_deref()).await {
+                    Ok(transfer) => swisstransfer_files(&id, transfer),
+                    Err(FDownlyError::SharePassword { wrong, .. }) => FolderListing {
+                        title: "SwissTransfer".into(),
+                        files: Vec::new(),
+                        subfolders: false,
+                        more: false,
+                        alternatives: false,
+                        password: Some(if wrong { PasswordNeed::Wrong } else { PasswordNeed::Needed }),
+                    },
+                    Err(e) => return Err(e),
+                }
             }
             Some(Place::Index(url)) => self.crawl(&client, url, deep).await?,
             None => return Err(FDownlyError::InvalidUrl(link.into())),
@@ -369,7 +391,7 @@ impl FDownlyCore {
                 folders.extend(below);
             }
         }
-        Ok(FolderListing { title, files, subfolders, more, alternatives: false })
+        Ok(FolderListing { title, files, subfolders, more, alternatives: false, password: None })
     }
 
     /// Download files of a listing into a folder named after it, grouped as a
@@ -460,7 +482,7 @@ fn swisstransfer_files(link: &str, transfer: crate::share::swisstransfer::Transf
         .into_iter()
         .map(|f| FolderFile { url: file_link(link, &f.id), path: f.path, size: f.size, rounded: false, checksum: None })
         .collect();
-    FolderListing { title, files, subfolders: false, more: false, alternatives: false }
+    FolderListing { title, files, subfolders: false, more: false, alternatives: false, password: None }
 }
 
 // ---------------------------------------------------------------------------
@@ -500,7 +522,7 @@ fn release_files(repo: &str, release: Release) -> FolderListing {
         checksum: None,
     });
     let files = assets.chain(source).collect();
-    FolderListing { title: format!("{name} {tag}"), files, subfolders: false, more: false, alternatives: true }
+    FolderListing { title: format!("{name} {tag}"), files, subfolders: false, more: false, alternatives: true, password: None }
 }
 
 fn github_refused(status: StatusCode) -> FDownlyError {
@@ -605,7 +627,7 @@ async fn hugging_face(
         files.extend(tree_files(kind, repo, revision, response.json().await?));
     }
     let title = repo.rsplit('/').next().unwrap_or(repo).to_string();
-    Ok(FolderListing { title, files, subfolders: false, more: next.is_some(), alternatives: false })
+    Ok(FolderListing { title, files, subfolders: false, more: next.is_some(), alternatives: false, password: None })
 }
 
 #[cfg(test)]

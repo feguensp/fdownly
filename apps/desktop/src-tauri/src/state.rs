@@ -98,6 +98,7 @@ impl AppState {
                                 CoreEvent::QueueStarted { .. } => "queue-started",
                                 CoreEvent::QueueCompleted { .. } => "queue-completed",
                                 CoreEvent::CredentialRequired { .. } => "credential-required",
+                                CoreEvent::SharePasswordRequired { .. } => "share-password-required",
                                 CoreEvent::MirrorsChanged { .. } => "mirrors-changed",
                                 CoreEvent::MirrorActivity { .. } => "mirror-activity",
                                 CoreEvent::ExtractionUpdated { .. } => "extraction-updated",
@@ -192,6 +193,17 @@ impl AppState {
                                             "domain": domain,
                                             "url": url,
                                             "statusCode": status_code
+                                        }
+                                    })
+                                }
+                                CoreEvent::SharePasswordRequired { download_id, site, url, wrong } => {
+                                    serde_json::json!({
+                                        "type": "SharePasswordRequired",
+                                        "payload": {
+                                            "downloadId": download_id.to_string(),
+                                            "site": site,
+                                            "url": url,
+                                            "wrong": wrong
                                         }
                                     })
                                 }

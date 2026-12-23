@@ -395,6 +395,19 @@
     "newQueue": "Antrean baru",
     "pasteLinks": "Tempel Tautan"
   },
+  "sharePassword": {
+    "desc": "Transfer {{site}} ini dilindungi kata sandi. Tanyakan kepada pengirim jika Anda tidak memilikinya.",
+    "failed": "Tidak dapat menggunakan kata sandi",
+    "hide": "Sembunyikan kata sandi",
+    "label": "Kata sandi",
+    "remember": "Ingat untuk transfer ini",
+    "restarted": "Unduhan dimulai ulang: {{count}}",
+    "show": "Tampilkan kata sandi",
+    "title": "Kata sandi diperlukan",
+    "unlock": "Buka",
+    "unlocking": "Membuka…",
+    "wrong": "Kata sandi itu tidak berhasil. Periksa dan coba lagi."
+  },
   "credentialPrompt": {
     "descPost": "memerlukan login untuk mengunduh file ini.",
     "descPre": "Server di",

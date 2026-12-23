@@ -392,6 +392,19 @@
     "newQueue": "新建队列",
     "pasteLinks": "粘贴链接"
   },
+  "sharePassword": {
+    "desc": "此 {{site}} 传输受密码保护。如果你没有密码，请向发送者索取。",
+    "failed": "无法使用该密码",
+    "hide": "隐藏密码",
+    "label": "密码",
+    "remember": "为此传输记住密码",
+    "restarted": "已重新开始的下载：{{count}}",
+    "show": "显示密码",
+    "title": "需要密码",
+    "unlock": "解锁",
+    "unlocking": "正在解锁…",
+    "wrong": "密码不正确。请检查后重试。"
+  },
   "credentialPrompt": {
     "descPost": "需要登录才能下载此文件。",
     "descPre": "服务器",

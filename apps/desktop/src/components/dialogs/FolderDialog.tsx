@@ -17,13 +17,15 @@ import { useDownloadStore } from "@/stores/downloads";
 import { useQueueStore } from "@/stores/queues";
 import { useUIStore } from "@/stores/ui";
 import type { FolderListing } from "@/types";
+import { SharePasswordFields } from "@/components/dialogs/SharePasswordDialog";
 
 /** Fewer than this are seen at a glance. */
 const FILTER_FROM = 12;
 
 /**
- * The files behind one link: an "Index of" page, a GitHub release or a
- * Hugging Face repository. Opened through useUIStore.openFolder.
+ * The files behind one link: an "Index of" page, a GitHub release, a
+ * Hugging Face repository or a SwissTransfer transfer (which can ask for its
+ * password first). Opened through useUIStore.openFolder.
  */
 export function FolderDialog() {
   const { t } = useTranslation();
@@ -167,7 +169,14 @@ export function FolderDialog() {
             </div>
           )}
 
-          {listing && (
+          {listing?.password && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">{t("sharePassword.desc", { site: listing.title })}</p>
+              <SharePasswordFields url={url} wrong={listing.password === "wrong"} onDone={() => void look(url, deep)} />
+            </div>
+          )}
+
+          {listing && !listing.password && (
             <>
               <div className="space-y-2">
                 {listing.files.length > FILTER_FROM && (

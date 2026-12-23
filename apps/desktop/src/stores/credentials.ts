@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SiteCredential, CredentialRequest } from "@/types";
+import type { SiteCredential, CredentialRequest, SharePasswordRequest } from "@/types";
 
 export interface RememberedArchivePassword {
   key: string;
@@ -34,6 +34,9 @@ interface CredentialsState {
   deleteCredential: (id: string) => Promise<void>;
   // Handle credential request from download engine
   setPendingRequest: (request: CredentialRequest | null) => void;
+  /** A transfer whose downloads wait for its password. */
+  pendingSharePassword: SharePasswordRequest | null;
+  setPendingSharePassword: (request: SharePasswordRequest | null) => void;
 }
 
 export const useCredentialsStore = create<CredentialsState>()(
@@ -43,6 +46,8 @@ export const useCredentialsStore = create<CredentialsState>()(
     rememberedArchives: [],
     loaded: false,
     pendingRequest: null,
+    pendingSharePassword: null,
+    setPendingSharePassword: (request) => set({ pendingSharePassword: request }),
 
     loadFromBackend: async () => {
       const isTauri = typeof window !== "undefined" && (window as any).__TAURI_INTERNALS__ !== undefined;

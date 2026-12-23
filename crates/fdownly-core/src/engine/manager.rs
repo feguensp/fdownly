@@ -5,7 +5,7 @@
 //! - Manages the global rate limiter
 //! - Handles download queue logic
 
-use crate::engine::download_task::{candidate_cache_dirs, resolve_segment_cache_dir};
+use crate::engine::download_task::{candidate_cache_dirs, resolve_segment_cache_dir, SharePasswords};
 use crate::engine::http_client::HttpClient;
 use crate::recycle::{recycle, FileRemoval};
 use crate::engine::{same_origin, DownloadDatabase, DownloadTask, RateLimiter};
@@ -38,6 +38,8 @@ pub struct DownloadManager {
     /// The global speed limit: one bucket shared by every download, on top of
     /// each download's own limiter.
     global_rate_limiter: RateLimiter,
+    /// Passwords the user gave for file-sharing transfers.
+    share_passwords: SharePasswords,
     /// Event broadcaster
     event_tx: broadcast::Sender<CoreEvent>,
 }
@@ -76,6 +78,7 @@ impl DownloadManager {
             temp_storage: Arc::new(RwLock::new(TempStorageSettings::default())),
             connection_limiter: super::ConnectionLimiter::new(Default::default()),
             global_rate_limiter: RateLimiter::unlimited(),
+            share_passwords: SharePasswords::default(),
             event_tx,
         })
     }
@@ -144,6 +147,10 @@ impl DownloadManager {
     }
     
     /// Get the database reference
+    pub(crate) fn share_passwords(&self) -> &SharePasswords {
+        &self.share_passwords
+    }
+
     pub fn db(&self) -> &DownloadDatabase {
         &self.db
     }
@@ -403,7 +410,8 @@ impl DownloadManager {
             credentials,
         )
         .with_connection_limiter(self.connection_limiter.clone())
-        .with_global_rate_limiter(self.global_rate_limiter.clone());
+        .with_global_rate_limiter(self.global_rate_limiter.clone())
+        .with_share_passwords(self.share_passwords.clone());
         
         // Saved here, so whoever counts running downloads sees this one at once,
         // and under the lock, so a pause can only come after it.

@@ -164,7 +164,14 @@ pub struct DownloadTask {
     share: Option<ShareSource>,
     /// For tests: the server that plays the site.
     share_base: Option<String>,
+    /// Passwords of file-sharing transfers, by `ShareLink::password_key`.
+    share_passwords: SharePasswords,
 }
+
+/// Passwords the user gave for file-sharing transfers in this session, by
+/// `ShareLink::password_key`. Never saved here: the OS store keeps those the
+/// user wants remembered.
+pub type SharePasswords = Arc<parking_lot::Mutex<std::collections::HashMap<String, String>>>;
 
 struct ShareSource {
     link: ShareLink,
@@ -245,6 +252,7 @@ impl DownloadTask {
             active_url: None,
             share: None,
             share_base: None,
+            share_passwords: SharePasswords::default(),
         }
     }
 
@@ -263,6 +271,11 @@ impl DownloadTask {
     /// Also obey the speed limit shared by all downloads.
     pub fn with_global_rate_limiter(mut self, limiter: RateLimiter) -> Self {
         self.global_rate_limiter = limiter;
+        self
+    }
+
+    pub fn with_share_passwords(mut self, passwords: SharePasswords) -> Self {
+        self.share_passwords = passwords;
         self
     }
     
@@ -556,6 +569,9 @@ impl DownloadTask {
     /// paused meanwhile. Returns whether it accepts byte ranges.
     async fn fetch_share(&mut self) -> Result<bool, FDownlyError> {
         let Some(source) = &mut self.share else { return Ok(false) };
+        if let Some(key) = source.link.password_key() {
+            source.link.set_password(self.share_passwords.lock().get(&key).cloned());
+        }
         let stop = super::segment_worker::stopped(self.paused.clone(), self.cancelled.clone());
         let client = self.client.plain(&self.download.url);
         let file = tokio::select! {
@@ -684,6 +700,14 @@ impl DownloadTask {
     /// Record a failure (status, error text, events) and return it.
     async fn fail(&mut self, e: FDownlyError) -> Result<(), FDownlyError> {
         error!("Download failed: {} - {}", self.download.filename, e);
+        if let FDownlyError::SharePassword { site, wrong, .. } = e {
+            let _ = self.event_tx.send(CoreEvent::SharePasswordRequired {
+                download_id: self.download.id,
+                site: site.to_string(),
+                url: self.download.url.clone(),
+                wrong,
+            });
+        }
         if let FDownlyError::AuthenticationRequired { ref domain, ref url, status } = e {
             info!("Download requires authentication for domain: {}", domain);
             let _ = self.event_tx.send(CoreEvent::CredentialRequired {

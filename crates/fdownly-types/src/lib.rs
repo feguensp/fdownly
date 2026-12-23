@@ -1277,6 +1277,14 @@ pub enum CoreEvent {
         url: String,
         status_code: u16,
     },
+    /// A transfer on a file-sharing site needs a password (`wrong`: the one
+    /// given failed). `url` is the download's link.
+    SharePasswordRequired {
+        download_id: Uuid,
+        site: String,
+        url: String,
+        wrong: bool,
+    },
     /// An extraction task was created or changed (status or progress).
     /// A download's mirror list or strategy changed.
     MirrorsChanged {

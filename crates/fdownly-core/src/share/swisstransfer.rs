@@ -4,7 +4,8 @@
 //!
 //! The site's API (the one its apps use) lists the transfer's files and gives
 //! a signed address for each. It has no address for the whole transfer: a
-//! transfer of several files is chosen from in New Download.
+//! transfer of several files is chosen from in New Download. A transfer with a
+//! password gets it in the `Transfer-Password` header of both requests.
 
 use super::{direct, Answer, SharedFile};
 use crate::error::FDownlyError;
@@ -46,18 +47,43 @@ pub(crate) struct Transfer {
     pub files: Vec<TransferFile>,
 }
 
+/// The name of a transfer's password, in the session and the OS store.
+pub(crate) fn password_key(link: &str) -> String {
+    format!("swisstransfer:{link}")
+}
+
 /// The address of a transfer's page with one of its files.
 pub(crate) fn file_link(link: &str, file: &str) -> String {
     format!("{SITE}/d/{link}#file={file}")
 }
 
-/// `data` of an answer, or why there is none.
-fn data(status: u16, answer: &str) -> Result<serde_json::Value, FDownlyError> {
+/// `data` of an answer about the transfer at `link`, or why there is none.
+fn data(status: u16, answer: &str, link: &str) -> Result<serde_json::Value, FDownlyError> {
     let json: serde_json::Value = serde_json::from_str(answer).unwrap_or_default();
     if json["result"] == "success" && !json["data"].is_null() {
         return Ok(json["data"].clone());
     }
-    Err(refusal(status, json["error"]["code"].as_str().unwrap_or("")))
+    match json["error"]["code"].as_str().unwrap_or("") {
+        // No password, or the wrong one: the site's apps ask for it.
+        code @ ("access_denied" | "invalid_password") => {
+            Err(FDownlyError::SharePassword { site: NAME, key: password_key(link), wrong: code == "invalid_password" })
+        }
+        code => Err(refusal(status, code)),
+    }
+}
+
+/// A GET to the API, with the transfer's password when there is one.
+async fn get(client: &reqwest::Client, url: String, password: Option<&str>, link: &str) -> Result<serde_json::Value, FDownlyError> {
+    let mut request = client.get(url).timeout(super::TIMEOUT);
+    if let Some(password) = password.filter(|p| !p.is_empty()) {
+        // As UTF-8: a header made from text takes ASCII only.
+        let value = reqwest::header::HeaderValue::from_bytes(password.as_bytes())
+            .map_err(|_| FDownlyError::SharePassword { site: NAME, key: password_key(link), wrong: true })?;
+        request = request.header("Transfer-Password", value);
+    }
+    let response = request.send().await?;
+    let status = response.status().as_u16();
+    data(status, &response.text().await.unwrap_or_default(), link)
 }
 
 /// What a refusal means, from its code (the site's apps go by it) or status.
@@ -67,7 +93,6 @@ fn refusal(status: u16, code: &str) -> FDownlyError {
             "the transfer does not exist any more. SwissTransfer keeps files for a limited time: ask the sender for a new link"
         }
         "transfer_cancelled" => "the sender deleted the transfer",
-        "access_denied" | "invalid_password" => "the transfer is protected by a password. Download it in a browser",
         "download_limit_reached" => "the transfer was downloaded as many times as its sender allowed",
         "transfer_scan_virus_pending" => "it is still checking the files for viruses. Try again in a few minutes",
         "transfer_virus_detected" => "it found a virus in the transfer and does not give its files",
@@ -76,20 +101,28 @@ fn refusal(status: u16, code: &str) -> FDownlyError {
     })
 }
 
+fn api(base: Option<&str>) -> String {
+    base.map_or(API.to_string(), |b| format!("{b}/api/1"))
+}
+
 /// The transfer behind `link`, from the site's API or, in tests, the server
 /// at `base`.
-pub(crate) async fn transfer(client: &reqwest::Client, link: &str, base: Option<&str>) -> Result<Transfer, FDownlyError> {
-    let api = base.map_or(API.to_string(), |b| format!("{b}/api/1"));
-    let response = client.get(format!("{api}/links/{link}?with=transfer")).timeout(super::TIMEOUT).send().await?;
-    let status = response.status().as_u16();
-    let data = data(status, &response.text().await.unwrap_or_default())?;
-    serde_json::from_value(data["transfer"].clone()).map_err(|_| refusal(status, ""))
+pub(crate) async fn transfer(
+    client: &reqwest::Client,
+    link: &str,
+    base: Option<&str>,
+    password: Option<&str>,
+) -> Result<Transfer, FDownlyError> {
+    let data = get(client, format!("{}/links/{link}?with=transfer", api(base)), password, link).await?;
+    serde_json::from_value(data["transfer"].clone()).map_err(|_| refusal(0, ""))
 }
 
 /// A link to a transfer, or to one file of it.
 pub struct SwissTransferLink {
     link: String,
     file: Option<String>,
+    /// Given by the user, for a transfer that has one.
+    password: Option<String>,
 }
 
 impl SwissTransferLink {
@@ -101,11 +134,20 @@ impl SwissTransferLink {
             return Some(Err(error("the link is not complete. Copy the whole link from the e-mail or message")));
         }
         let file = url.fragment().and_then(|f| f.strip_prefix("file=")).filter(|f| valid_id(f));
-        Some(Ok(Self { link: link.into(), file: file.map(str::to_string) }))
+        Some(Ok(Self { link: link.into(), file: file.map(str::to_string), password: None }))
+    }
+
+    pub fn password_key(&self) -> String {
+        password_key(&self.link)
+    }
+
+    pub fn set_password(&mut self, password: Option<String>) {
+        self.password = password;
     }
 
     pub async fn fetch(&self, client: &reqwest::Client, base: Option<&str>) -> Result<SharedFile, FDownlyError> {
-        let transfer = transfer(client, &self.link, base).await?;
+        let password = self.password.as_deref();
+        let transfer = transfer(client, &self.link, base, password).await?;
         let file = match (&self.file, transfer.files.as_slice()) {
             (Some(id), files) => files.iter().find(|f| &f.id == id).ok_or_else(|| error("the sender removed this file from the transfer"))?,
             (None, [only]) => only,
@@ -118,12 +160,9 @@ impl SwissTransferLink {
             }
         };
 
-        let api = base.map_or(API.to_string(), |b| format!("{b}/api/1"));
-        let response = client.get(format!("{api}/links/{}/files/{}", self.link, file.id)).timeout(super::TIMEOUT).send().await?;
-        let status = response.status().as_u16();
-        let data = data(status, &response.text().await.unwrap_or_default())?;
+        let data = get(client, format!("{}/links/{}/files/{}", api(base), self.link, file.id), password, &self.link).await?;
         let Some(address) = data["url"].as_str().filter(|a| a.starts_with("http")) else {
-            return Err(refusal(status, ""));
+            return Err(refusal(0, ""));
         };
         match direct(client, address).await? {
             // The API knows the name; a signed address often does not.
@@ -172,20 +211,30 @@ mod tests {
     #[test]
     fn answers_and_refusals() {
         let ok = r#"{"result":"success","data":{"url":"https://x"}}"#;
-        assert_eq!(data(200, ok).unwrap()["url"], "https://x");
-        let refused = |status, code: &str| {
+        assert_eq!(data(200, ok, LINK).unwrap()["url"], "https://x");
+        let error = |status, code: &str| {
             let answer = format!(r#"{{"result":"error","error":{{"code":"{code}","description":"x"}}}}"#);
-            data(status, &answer).unwrap_err().to_string()
+            data(status, &answer, LINK).unwrap_err()
         };
+        let refused = |status, code: &str| error(status, code).to_string();
+        for (code, wrong) in [("access_denied", false), ("invalid_password", true)] {
+            match error(401, code) {
+                FDownlyError::SharePassword { site, key, wrong: w } => {
+                    assert_eq!((site, key.as_str(), w), (NAME, format!("swisstransfer:{LINK}").as_str(), wrong));
+                }
+                other => panic!("{other}"),
+            }
+        }
+        assert_eq!(refused(401, "access_denied"), "SwissTransfer: the transfer is protected by a password");
+        assert_eq!(refused(401, "invalid_password"), "SwissTransfer: the password is wrong");
         assert!(refused(404, "transfer_expired").contains("does not exist any more"));
         assert!(refused(404, "object_not_found").contains("does not exist any more"));
-        assert!(refused(401, "access_denied").contains("password"));
         assert!(refused(429, "download_limit_reached").contains("as many times"));
         assert!(refused(404, "transfer_scan_virus_pending").contains("checking the files"));
         assert!(refused(404, "transfer_virus_detected").contains("virus"));
         assert!(refused(409, "transfer_cancelled").contains("deleted"));
         assert!(refused(404, "something_new").contains("does not exist any more"));
-        assert!(data(500, "<html>").unwrap_err().to_string().contains("extension"));
+        assert!(data(500, "<html>", LINK).unwrap_err().to_string().contains("extension"));
     }
 
     #[test]

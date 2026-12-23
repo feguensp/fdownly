@@ -391,6 +391,8 @@ export interface FolderListing {
   more: boolean;
   /** Usually wanted one at a time, like the files of a release. */
   alternatives: boolean;
+  /** A transfer that lists its files once its password is given. */
+  password?: "needed" | "wrong";
 }
 
 export interface SiteHeader {
@@ -477,6 +479,16 @@ export interface CredentialRequest {
   statusCode: number;
 }
 
+/** A file-sharing transfer (SwissTransfer) needs its password. */
+export interface SharePasswordRequest {
+  downloadId: string;
+  site: string;
+  /** The download's link. */
+  url: string;
+  /** The password given before did not work. */
+  wrong: boolean;
+}
+
 // Event types
 
 export type CoreEvent =
@@ -546,6 +558,10 @@ export type CoreEvent =
   | {
       type: "CredentialRequired";
       payload: CredentialRequest;
+    }
+  | {
+      type: "SharePasswordRequired";
+      payload: SharePasswordRequest;
     }
   | {
       type: "MirrorsChanged";

@@ -138,6 +138,11 @@ pub fn login_key(id: uuid::Uuid) -> String {
     format!("site-login:{id}")
 }
 
+/// A file-sharing transfer's password, by `ShareLink::password_key`.
+pub fn share_key(password_key: &str) -> String {
+    format!("share:{password_key}")
+}
+
 pub fn archive_key(archive_key: &str) -> String {
     format!("archive:{archive_key}")
 }
