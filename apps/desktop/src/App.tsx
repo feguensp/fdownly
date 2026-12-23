@@ -112,17 +112,22 @@ function AppContent() {
     }
   }, []);
 
-  // Handle system theme changes
+  // Apply the theme, and follow the system while it is set to "system".
   useEffect(() => {
-    setActualTheme(getActualTheme());
-    
-    if (typeof window !== "undefined" && window.matchMedia) {
+    const apply = () => {
+      const resolved = getActualTheme();
+      const root = document.documentElement;
+      root.classList.remove("light", "dark");
+      root.classList.add(resolved);
+      setActualTheme(resolved);
+    };
+    apply();
+    localStorage.setItem("dlman-theme", theme);
+
+    if (theme === "system" && typeof window !== "undefined" && window.matchMedia) {
       const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      const handleChange = () => {
-        setActualTheme(getActualTheme());
-      };
-      mediaQuery.addEventListener("change", handleChange);
-      return () => mediaQuery.removeEventListener("change", handleChange);
+      mediaQuery.addEventListener("change", apply);
+      return () => mediaQuery.removeEventListener("change", apply);
     }
   }, [theme, getActualTheme]);
 
@@ -142,24 +147,6 @@ function AppContent() {
     
     resolveDefaultPath();
   }, [defaultDownloadPath, setDefaultDownloadPath]);
-
-  // Apply theme
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove("light", "dark");
-
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-      root.classList.add(systemTheme);
-    } else {
-      root.classList.add(theme);
-    }
-
-    localStorage.setItem("dlman-theme", theme);
-  }, [theme]);
 
   // Load settings from backend (SQLite - single source of truth)
   useEffect(() => {

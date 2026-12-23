@@ -14,6 +14,7 @@
 
 ### 🐛 Bug Fixes
 
+- With the theme set to **System**, FDownly now switches between light and dark as soon as the system does. It used to keep the old colors until the app restarted or the theme was chosen again.
 - Changing the save location of a torrent in Show Info now moves its files too, instead of losing track of them.
 - Downloads sent from the browser extension are put in their category again, such as Video for an `.mp4`. The name the browser knows is now used when the server's is missing, and a download whose real name arrives later is filed then. Extensions typed in a category with a dot or capitals, such as `.MP4`, now match too.
 
