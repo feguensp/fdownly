@@ -479,6 +479,16 @@ export interface CredentialRequest {
   statusCode: number;
 }
 
+/** A transfer whose password is remembered (never the password itself). */
+export interface RememberedSharePassword {
+  key: string;
+  site: string;
+  url: string;
+  /** The transfer's title; empty until FDownly has listed its files. */
+  name: string;
+  created_at: string;
+}
+
 /** A file-sharing transfer (SwissTransfer) needs its password. */
 export interface SharePasswordRequest {
   downloadId: string;

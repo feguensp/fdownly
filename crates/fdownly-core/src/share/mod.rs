@@ -185,7 +185,7 @@ impl ShareLink {
         }
     }
 
-    fn site(&self) -> &'static str {
+    pub(crate) fn site(&self) -> &'static str {
         match self {
             Self::Mega(_) => mega::SITE,
             Self::Mediafire(_) => mediafire::NAME,

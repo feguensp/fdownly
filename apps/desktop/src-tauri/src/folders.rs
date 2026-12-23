@@ -23,6 +23,18 @@ pub async fn set_share_password(state: State<'_, AppState>, url: String, passwor
     state.with_core_async(|core| async move { core.set_share_password(&url, &password, remember).await }).await
 }
 
+/// Transfers whose password is remembered (names and links only).
+#[tauri::command]
+pub async fn get_remembered_share_passwords(state: State<'_, AppState>) -> Result<Vec<fdownly_types::RememberedSharePassword>, String> {
+    state.with_core_async(|core| async move { core.remembered_share_passwords().await }).await
+}
+
+/// Forget a transfer's password, remembered or given in this session.
+#[tauri::command]
+pub async fn forget_share_password(state: State<'_, AppState>, key: String) -> Result<(), String> {
+    state.with_core_async(|core| async move { core.forget_share_password(&key).await }).await
+}
+
 #[tauri::command(rename_all = "snake_case")]
 pub async fn add_folder(
     state: State<'_, AppState>,

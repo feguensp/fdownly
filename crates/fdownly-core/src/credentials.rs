@@ -43,21 +43,32 @@ impl FDownlyCore {
     /// store if asked (when there is one) or forget a remembered one. Its
     /// downloads that failed for want of it start again; returns how many.
     pub async fn set_share_password(&self, url: &str, password: &str, remember: bool) -> Result<usize, FDownlyError> {
-        let key = ShareLink::password_key_of(url)
-            .ok_or_else(|| FDownlyError::InvalidOperation("This link does not take a password".into()))?;
+        let link = ShareLink::parse(url).and_then(Result::ok);
+        let (Some(link), Some(key)) = (link.as_ref(), link.as_ref().and_then(ShareLink::password_key)) else {
+            return Err(FDownlyError::InvalidOperation("This link does not take a password".into()));
+        };
         if password.is_empty() {
             return Err(FDownlyError::InvalidOperation("Enter the password".into()));
         }
         self.download_manager.share_passwords().lock().insert(key.clone(), password.to_string());
         let (stored, value) = (share_key(&key), password.to_string());
+        // Whether the OS store keeps it now.
         let kept = secrets::run(&self.secrets, move |s| match (s.available(), remember) {
-            (false, _) => Ok(()),
-            (true, true) => s.set(&stored, &value),
-            (true, false) => s.delete(&stored),
+            (false, _) => Ok(false),
+            (true, true) => s.set(&stored, &value).map(|()| true),
+            (true, false) => s.delete(&stored).map(|()| false),
         })
-        .await;
-        if let Err(e) = kept {
+        .await
+        .unwrap_or_else(|e| {
             tracing::warn!("Could not keep a transfer's password in the credential store: {e}");
+            false
+        });
+        let db = self.download_manager.db();
+        if kept {
+            // Its page, not one file of it.
+            db.remember_share_password(&key, link.site(), url.split('#').next().unwrap_or(url)).await?;
+        } else {
+            db.forget_share_password(&key).await?;
         }
 
         let mut retried = 0;
@@ -68,6 +79,22 @@ impl FDownlyCore {
             }
         }
         Ok(retried)
+    }
+
+    /// Transfers whose password is remembered in the OS store (no passwords).
+    pub async fn remembered_share_passwords(&self) -> Result<Vec<fdownly_types::RememberedSharePassword>, FDownlyError> {
+        self.download_manager.db().remembered_share_passwords().await
+    }
+
+    /// Forget a transfer's password: in the OS store and for this session.
+    /// Its downloads ask for it again.
+    pub async fn forget_share_password(&self, key: &str) -> Result<(), FDownlyError> {
+        self.download_manager.share_passwords().lock().remove(key);
+        let stored = share_key(key);
+        if let Err(e) = secrets::run(&self.secrets, move |s| if s.available() { s.delete(&stored) } else { Ok(()) }).await {
+            tracing::warn!("Could not delete a transfer's password from the credential store: {e}");
+        }
+        self.download_manager.db().forget_share_password(key).await
     }
 
     /// Whether passwords can go to the OS credential store on this system.
@@ -276,6 +303,27 @@ mod tests {
         core.set_share_password(&url, "pw2", false).await.unwrap();
         assert_eq!(store.get(&stored).unwrap(), None);
         assert_eq!(core.share_password(&url).await.as_deref(), Some("pw2"));
+
+        assert!(core.remembered_share_passwords().await.unwrap().is_empty(), "not listed when not remembered");
+
+        // Remembered from one of its files: Settings lists the transfer's page.
+        core.set_share_password(&format!("{url}#file=file-0001"), "pw3", true).await.unwrap();
+        core.download_manager.db().name_share_password(&format!("swisstransfer:{link}"), "Holiday").await.unwrap();
+        let listed = core.remembered_share_passwords().await.unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(
+            (listed[0].key.as_str(), listed[0].site.as_str(), listed[0].url.as_str(), listed[0].name.as_str()),
+            (format!("swisstransfer:{link}").as_str(), "SwissTransfer", url.as_str(), "Holiday")
+        );
+        // Remembering it again keeps the name.
+        core.set_share_password(&url, "pw4", true).await.unwrap();
+        assert_eq!(core.remembered_share_passwords().await.unwrap()[0].name, "Holiday");
+
+        // Forgotten everywhere: the list, the store and the session.
+        core.forget_share_password(&listed[0].key).await.unwrap();
+        assert!(core.remembered_share_passwords().await.unwrap().is_empty());
+        assert_eq!(store.get(&stored).unwrap(), None);
+        assert_eq!(core.share_password(&url).await, None);
 
         assert!(core.set_share_password(&url, "", true).await.is_err());
         assert!(core.set_share_password("https://example.com/a.zip", "pw", true).await.is_err());

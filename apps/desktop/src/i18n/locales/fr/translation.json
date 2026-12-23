@@ -408,6 +408,18 @@
     "unlocking": "Déverrouillage…",
     "wrong": "Ce mot de passe n'a pas fonctionné. Vérifiez-le et réessayez."
   },
+  "transferPasswords": {
+    "empty": "Aucun mot de passe de transfert n'est mémorisé.",
+    "forget": "Oublier le mot de passe",
+    "forgetFailed": "Impossible d'oublier le mot de passe",
+    "forgotten": "Mot de passe oublié",
+    "hint": "Mots de passe de transferts de fichiers (SwissTransfer) que vous avez choisi de mémoriser. Ils restent dans le gestionnaire d'identifiants du système, un par transfert. Si vous en oubliez un, FDownly le redemandera au besoin.",
+    "open": "Ouvrir la page du transfert",
+    "openFailed": "Impossible d'ouvrir la page",
+    "saved": "{{site}} · enregistré le {{date}}",
+    "title": "Mots de passe des transferts",
+    "unnamed": "Transfert {{site}}"
+  },
   "credentialPrompt": {
     "descPost": "nécessite une connexion pour télécharger ce fichier.",
     "descPre": "Le serveur à l'adresse",

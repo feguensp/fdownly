@@ -408,6 +408,18 @@
     "unlocking": "Desbloqueando…",
     "wrong": "Esa contraseña no funcionó. Revísala e inténtalo de nuevo."
   },
+  "transferPasswords": {
+    "empty": "No hay contraseñas de transferencias guardadas.",
+    "forget": "Olvidar contraseña",
+    "forgetFailed": "No se pudo olvidar la contraseña",
+    "forgotten": "Contraseña olvidada",
+    "hint": "Contraseñas de transferencias de archivos (SwissTransfer) que elegiste recordar. Se guardan en el almacén de credenciales del sistema, una por transferencia. Si olvidas una, FDownly la pedirá de nuevo cuando la necesite.",
+    "open": "Abrir la página de la transferencia",
+    "openFailed": "No se pudo abrir la página",
+    "saved": "{{site}} · guardada el {{date}}",
+    "title": "Contraseñas de transferencias",
+    "unnamed": "Transferencia de {{site}}"
+  },
   "credentialPrompt": {
     "descPost": "requiere iniciar sesión para descargar este archivo.",
     "descPre": "El servidor en",

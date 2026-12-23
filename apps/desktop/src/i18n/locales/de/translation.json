@@ -396,7 +396,7 @@
     "pasteLinks": "Links einfügen"
   },
   "sharePassword": {
-    "desc": "Diese {{site}}-Übertragung ist mit einem Passwort geschützt. Frag den Absender, falls du es nicht hast.",
+    "desc": "Diese {{site}}-Übertragung ist mit einem Passwort geschützt. Fragen Sie den Absender, falls Sie es nicht haben.",
     "failed": "Das Passwort konnte nicht verwendet werden",
     "hide": "Passwort ausblenden",
     "label": "Passwort",
@@ -406,7 +406,19 @@
     "title": "Passwort erforderlich",
     "unlock": "Entsperren",
     "unlocking": "Wird entsperrt…",
-    "wrong": "Dieses Passwort hat nicht funktioniert. Prüfe es und versuche es erneut."
+    "wrong": "Dieses Passwort hat nicht funktioniert. Prüfen Sie es und versuchen Sie es erneut."
+  },
+  "transferPasswords": {
+    "empty": "Keine Übertragungspasswörter gespeichert.",
+    "forget": "Passwort vergessen",
+    "forgetFailed": "Das Passwort konnte nicht vergessen werden",
+    "forgotten": "Passwort wurde vergessen",
+    "hint": "Passwörter von Dateiübertragungen (SwissTransfer), die Sie sich merken lassen wollten. Sie liegen im Anmeldedatenspeicher des Systems, eines pro Übertragung. Wenn Sie eines vergessen, fragt FDownly erneut danach, sobald es gebraucht wird.",
+    "open": "Seite der Übertragung öffnen",
+    "openFailed": "Die Seite konnte nicht geöffnet werden",
+    "saved": "{{site}} · gespeichert am {{date}}",
+    "title": "Übertragungspasswörter",
+    "unnamed": "{{site}}-Übertragung"
   },
   "credentialPrompt": {
     "descPost": "Zum Herunterladen dieser Datei ist eine Anmeldung erforderlich.",

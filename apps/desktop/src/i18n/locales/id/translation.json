@@ -408,6 +408,18 @@
     "unlocking": "Membuka…",
     "wrong": "Kata sandi itu tidak berhasil. Periksa dan coba lagi."
   },
+  "transferPasswords": {
+    "empty": "Tidak ada kata sandi transfer yang diingat.",
+    "forget": "Lupakan kata sandi",
+    "forgetFailed": "Tidak dapat melupakan kata sandi",
+    "forgotten": "Kata sandi dilupakan",
+    "hint": "Kata sandi transfer file (SwissTransfer) yang Anda pilih untuk diingat. Disimpan di penyimpanan kredensial sistem, satu per transfer. Jika Anda melupakannya, FDownly akan memintanya lagi saat diperlukan.",
+    "open": "Buka halaman transfer",
+    "openFailed": "Tidak dapat membuka halaman",
+    "saved": "{{site}} · disimpan {{date}}",
+    "title": "Kata sandi transfer",
+    "unnamed": "Transfer {{site}}"
+  },
   "credentialPrompt": {
     "descPost": "memerlukan login untuk mengunduh file ini.",
     "descPre": "Server di",

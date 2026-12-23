@@ -408,6 +408,18 @@
     "unlocking": "Unlocking…",
     "wrong": "That password didn't work. Check it and try again."
   },
+  "transferPasswords": {
+    "empty": "No transfer passwords are remembered.",
+    "forget": "Forget password",
+    "forgetFailed": "Couldn't forget the password",
+    "forgotten": "Password forgotten",
+    "hint": "Passwords of file-sharing transfers (SwissTransfer) that you chose to remember. They stay in the system's credential store, one per transfer. Forget one and FDownly asks for it again when it is needed.",
+    "open": "Open the transfer's page",
+    "openFailed": "Couldn't open the page",
+    "saved": "{{site}} · saved {{date}}",
+    "title": "Transfer passwords",
+    "unnamed": "{{site}} transfer"
+  },
   "credentialPrompt": {
     "descPost": "requires a login to download this file.",
     "descPre": "The server at",

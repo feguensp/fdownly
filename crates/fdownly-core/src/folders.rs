@@ -327,7 +327,14 @@ impl FDownlyCore {
             Some(Place::SwissTransfer { link: id }) => {
                 let password = self.share_password(link).await;
                 match crate::share::swisstransfer::transfer(&client.plain(link), &id, None, password.as_deref()).await {
-                    Ok(transfer) => swisstransfer_files(&id, transfer),
+                    Ok(transfer) => {
+                        // Settings names a remembered password after its transfer.
+                        if let (Some(_), Some(title)) = (&password, transfer.title.as_deref().filter(|t| !t.trim().is_empty())) {
+                            let key = crate::share::swisstransfer::password_key(&id);
+                            let _ = self.download_manager.db().name_share_password(&key, title.trim()).await;
+                        }
+                        swisstransfer_files(&id, transfer)
+                    }
                     Err(FDownlyError::SharePassword { wrong, .. }) => FolderListing {
                         title: "SwissTransfer".into(),
                         files: Vec::new(),

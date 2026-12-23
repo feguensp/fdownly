@@ -405,6 +405,18 @@
     "unlocking": "正在解锁…",
     "wrong": "密码不正确。请检查后重试。"
   },
+  "transferPasswords": {
+    "empty": "没有记住的传输密码。",
+    "forget": "忘记密码",
+    "forgetFailed": "无法忘记密码",
+    "forgotten": "已忘记密码",
+    "hint": "你选择记住的文件传输（SwissTransfer）密码。它们保存在系统凭据存储中，每个传输一个。忘记某个密码后，FDownly 会在需要时再次询问。",
+    "open": "打开传输页面",
+    "openFailed": "无法打开页面",
+    "saved": "{{site}} · 保存于 {{date}}",
+    "title": "传输密码",
+    "unnamed": "{{site}} 传输"
+  },
   "credentialPrompt": {
     "descPost": "需要登录才能下载此文件。",
     "descPre": "服务器",

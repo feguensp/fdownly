@@ -238,6 +238,15 @@ impl DownloadDatabase {
         .execute(pool)
         .await
         .ok();
+        // File-sharing transfers whose password is remembered in the OS store,
+        // for Settings to list them (no password here).
+        sqlx::query(
+            "CREATE TABLE IF NOT EXISTS remembered_share_passwords (password_key TEXT PRIMARY KEY, site TEXT NOT NULL, \
+             url TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)",
+        )
+        .execute(pool)
+        .await
+        .ok();
         // 0 = remembered from the password prompt but not yet seen to work.
         sqlx::query("ALTER TABLE remembered_archive_passwords ADD COLUMN verified INTEGER NOT NULL DEFAULT 1")
             .execute(pool)
@@ -1058,6 +1067,53 @@ impl DownloadDatabase {
     }
 
     /// (archive key, display name) of every remembered archive password.
+    /// A transfer's password is remembered. The name stays when it is known.
+    pub async fn remember_share_password(&self, key: &str, site: &str, url: &str) -> Result<(), FDownlyError> {
+        sqlx::query(
+            "INSERT INTO remembered_share_passwords (password_key, site, url, name, created_at) VALUES (?, ?, ?, '', ?)
+             ON CONFLICT(password_key) DO UPDATE SET site = excluded.site, url = excluded.url",
+        )
+        .bind(key)
+        .bind(site)
+        .bind(url)
+        .bind(chrono::Utc::now().to_rfc3339())
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    /// The transfer's title, once it is known, for a remembered password.
+    pub async fn name_share_password(&self, key: &str, name: &str) -> Result<(), FDownlyError> {
+        sqlx::query("UPDATE remembered_share_passwords SET name = ? WHERE password_key = ?")
+            .bind(name)
+            .bind(key)
+            .execute(&self.pool)
+            .await?;
+        Ok(())
+    }
+
+    pub async fn forget_share_password(&self, key: &str) -> Result<(), FDownlyError> {
+        sqlx::query("DELETE FROM remembered_share_passwords WHERE password_key = ?").bind(key).execute(&self.pool).await?;
+        Ok(())
+    }
+
+    /// Transfers whose password is remembered, oldest first.
+    pub async fn remembered_share_passwords(&self) -> Result<Vec<fdownly_types::RememberedSharePassword>, FDownlyError> {
+        let rows = sqlx::query("SELECT password_key, site, url, name, created_at FROM remembered_share_passwords ORDER BY created_at")
+            .fetch_all(&self.pool)
+            .await?;
+        Ok(rows
+            .into_iter()
+            .map(|r| fdownly_types::RememberedSharePassword {
+                key: r.get("password_key"),
+                site: r.get("site"),
+                url: r.get("url"),
+                name: r.get("name"),
+                created_at: r.get("created_at"),
+            })
+            .collect())
+    }
+
     pub async fn remembered_archive_passwords(&self) -> Result<Vec<(String, String)>, FDownlyError> {
         let rows = sqlx::query("SELECT archive_key, name FROM remembered_archive_passwords ORDER BY created_at")
             .fetch_all(&self.pool)

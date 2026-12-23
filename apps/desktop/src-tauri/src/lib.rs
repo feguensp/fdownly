@@ -296,6 +296,8 @@ pub fn run() {
             folders::is_folder_link,
             folders::look_up_folder,
             folders::set_share_password,
+            folders::get_remembered_share_passwords,
+            folders::forget_share_password,
             folders::add_folder,
             player::play_download,
             player::play_elsewhere,

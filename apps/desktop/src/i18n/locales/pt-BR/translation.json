@@ -419,6 +419,18 @@
     "unlocking": "Desbloqueando…",
     "wrong": "Essa senha não funcionou. Verifique e tente de novo."
   },
+  "transferPasswords": {
+    "empty": "Nenhuma senha de transferência salva.",
+    "forget": "Esquecer senha",
+    "forgetFailed": "Não foi possível esquecer a senha",
+    "forgotten": "Senha esquecida",
+    "hint": "Senhas de transferências de arquivos (SwissTransfer) que você escolheu lembrar. Elas ficam no armazenamento de credenciais do sistema, uma por transferência. Se você esquecer uma, o FDownly pedirá de novo quando precisar.",
+    "open": "Abrir a página da transferência",
+    "openFailed": "Não foi possível abrir a página",
+    "saved": "{{site}} · salva em {{date}}",
+    "title": "Senhas de transferências",
+    "unnamed": "Transferência do {{site}}"
+  },
   "credentialPrompt": {
     "descPost": "requer um login para baixar este arquivo.",
     "descPre": "O servidor em",

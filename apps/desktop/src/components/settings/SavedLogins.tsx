@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCredentialsStore } from '@/stores/credentials';
 import type { SiteCredential } from '@/types';
+import { TransferPasswords } from '@/components/settings/TransferPasswords';
 
 const EMPTY_FORM = { domain: '', protocol: 'https', username: '', password: '', notes: '', enabled: true };
 
@@ -309,6 +310,8 @@ export function SavedLogins() {
           )}
         </div>
       </div>
+
+      <TransferPasswords />
     </div>
   );
 }

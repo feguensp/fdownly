@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SiteCredential, CredentialRequest, SharePasswordRequest } from "@/types";
+import type { SiteCredential, CredentialRequest, RememberedSharePassword, SharePasswordRequest } from "@/types";
 
 export interface RememberedArchivePassword {
   key: string;
@@ -34,6 +34,11 @@ interface CredentialsState {
   deleteCredential: (id: string) => Promise<void>;
   // Handle credential request from download engine
   setPendingRequest: (request: CredentialRequest | null) => void;
+  /** Transfers whose password is remembered (names and links only). */
+  rememberedTransfers: RememberedSharePassword[];
+  loadRememberedTransfers: () => Promise<void>;
+  /** Forget a transfer's password; its downloads ask for it again. */
+  forgetTransferPassword: (key: string) => Promise<void>;
   /** A transfer whose downloads wait for its password. */
   pendingSharePassword: SharePasswordRequest | null;
   setPendingSharePassword: (request: SharePasswordRequest | null) => void;
@@ -47,6 +52,27 @@ export const useCredentialsStore = create<CredentialsState>()(
     loaded: false,
     pendingRequest: null,
     pendingSharePassword: null,
+    rememberedTransfers: [],
+
+    loadRememberedTransfers: async () => {
+      const isTauri = typeof window !== "undefined" && (window as any).__TAURI_INTERNALS__ !== undefined;
+      if (!isTauri) return;
+      const { invoke } = await import("@tauri-apps/api/core");
+      try {
+        set({ rememberedTransfers: await invoke<RememberedSharePassword[]>("get_remembered_share_passwords") });
+      } catch (err) {
+        console.error("[Credentials] Failed to load remembered transfer passwords:", err);
+      }
+    },
+
+    forgetTransferPassword: async (key) => {
+      const isTauri = typeof window !== "undefined" && (window as any).__TAURI_INTERNALS__ !== undefined;
+      if (isTauri) {
+        const { invoke } = await import("@tauri-apps/api/core");
+        await invoke("forget_share_password", { key });
+      }
+      set((s) => ({ rememberedTransfers: s.rememberedTransfers.filter((e) => e.key !== key) }));
+    },
     setPendingSharePassword: (request) => set({ pendingSharePassword: request }),
 
     loadFromBackend: async () => {

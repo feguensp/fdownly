@@ -1331,6 +1331,22 @@ pub struct LinkInfo {
 // Site Credentials Types
 // ============================================================================
 
+/// A file-sharing transfer whose password is remembered in the OS credential
+/// store. The password itself never leaves the core.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RememberedSharePassword {
+    /// `ShareLink::password_key`, to forget it by.
+    pub key: String,
+    /// "SwissTransfer".
+    pub site: String,
+    /// The transfer's link.
+    pub url: String,
+    /// The transfer's title; empty until FDownly has listed its files.
+    pub name: String,
+    /// RFC 3339.
+    pub created_at: String,
+}
+
 /// Saved login credentials for a domain/site
 /// Used to automatically authenticate when downloading from subscription-based sites
 #[derive(Debug, Clone, Serialize, Deserialize)]
