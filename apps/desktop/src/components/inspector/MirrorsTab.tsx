@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, Pencil, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2 } from "@/components/ui/icons";
+import { Copy, MoreHorizontal, Pencil, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useElementWidth } from "@/hooks/useElementWidth";
 import { useMirrorStore, splitUrls } from "@/stores/mirrors";
 import { formatSpeed, cn } from "@/lib/utils";
 import type { DetailedDownload } from "@/components/downloads/detailed/DetailedCells";
@@ -17,6 +19,9 @@ import type { DownloadMirror, MirrorStrategy, MirrorValidation, SourceActivity }
  */
 
 const EMPTY: SourceActivity[] = [];
+
+/** Narrower than this (52rem), the table shows only its main columns. */
+const FULL_TABLE_WIDTH = 832;
 
 function host(url: string): string {
   try {
@@ -64,11 +69,14 @@ function MirrorRow({
   mirror: m,
   activity: a,
   inUse,
+  compact,
 }: {
   downloadId: string;
   mirror: DownloadMirror;
   activity: SourceActivity | undefined;
   inUse: boolean;
+  /** Narrow inspector: main columns only, and the buttons in a menu. */
+  compact: boolean;
 }) {
   const { t } = useTranslation();
   const store = useMirrorStore.getState();
@@ -88,6 +96,13 @@ function MirrorRow({
     const next = Number.isFinite(n) && n > 0 ? Math.min(n, 64) : null;
     if (next !== m.max_connections) void act(store.update(downloadId, m.id, { max_connections: next }));
   };
+  const test = () => void act(store.test(downloadId, m.id));
+  const remove = () => void act(store.remove(downloadId, m.id));
+  const copyUrl = () =>
+    void navigator.clipboard.writeText(m.url).then(
+      () => toast.success(t("mirrors.urlCopied")),
+      () => toast.error(t("toasts.copyUrlFailed"))
+    );
 
   return (
     <tr className={cn("border-t", !m.enabled && "opacity-60")}>
@@ -121,32 +136,36 @@ function MirrorRow({
       <td className="whitespace-nowrap pe-2">
         <Activity a={a} />
       </td>
-      <td className="whitespace-nowrap pe-2 tabular-nums">{a && a.speed > 0 ? formatSpeed(a.speed) : "—"}</td>
-      <td className="pe-2 tabular-nums">{a ? `${a.active_connections} · ${a.segments_completed}` : "—"}</td>
-      <td className="pe-2">
-        <Input
-          type="number"
-          min={0}
-          value={m.priority}
-          onChange={(e) => void act(store.update(downloadId, m.id, { priority: parseInt(e.target.value, 10) || 0 }))}
-          className="h-7 w-14 text-xs"
-          aria-label={t("mirrors.priority")}
-        />
-      </td>
-      <td className="pe-2">
-        <Input
-          type="number"
-          min={0}
-          max={64}
-          placeholder={t("mirrors.auto")}
-          value={limit}
-          onChange={(e) => setLimit(e.target.value)}
-          onBlur={saveLimit}
-          onKeyDown={(e) => e.key === "Enter" && saveLimit()}
-          className="h-7 w-16 text-xs"
-          aria-label={t("mirrors.limit")}
-        />
-      </td>
+      {!compact && (
+        <>
+          <td className="whitespace-nowrap pe-2 tabular-nums">{a && a.speed > 0 ? formatSpeed(a.speed) : "—"}</td>
+          <td className="pe-2 tabular-nums">{a ? `${a.active_connections} · ${a.segments_completed}` : "—"}</td>
+          <td className="pe-2">
+            <Input
+              type="number"
+              min={0}
+              value={m.priority}
+              onChange={(e) => void act(store.update(downloadId, m.id, { priority: parseInt(e.target.value, 10) || 0 }))}
+              className="h-7 w-14 text-xs"
+              aria-label={t("mirrors.priority")}
+            />
+          </td>
+          <td className="pe-2">
+            <Input
+              type="number"
+              min={0}
+              max={64}
+              placeholder={t("mirrors.auto")}
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+              onBlur={saveLimit}
+              onKeyDown={(e) => e.key === "Enter" && saveLimit()}
+              className="h-7 w-16 text-xs"
+              aria-label={t("mirrors.limit")}
+            />
+          </td>
+        </>
+      )}
       <td className="pe-1">
         <Switch
           checked={m.enabled}
@@ -155,30 +174,56 @@ function MirrorRow({
         />
       </td>
       <td className="whitespace-nowrap text-end">
-        <Button variant="ghost" size="icon" className="h-7 w-7" title={t("mirrors.test")} aria-label={t("mirrors.test")} onClick={() => void act(store.test(downloadId, m.id))}>
-          <RefreshCw className="h-3.5 w-3.5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7" title={t("mirrors.replaceUrl")} aria-label={t("mirrors.replaceUrl")} onClick={() => setEditing(true)}>
-          <Pencil className="h-3.5 w-3.5" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7"
-          title={t("mirrors.copyUrl")}
-          aria-label={t("mirrors.copyUrl")}
-          onClick={() =>
-            void navigator.clipboard.writeText(m.url).then(
-              () => toast.success(t("mirrors.urlCopied")),
-              () => toast.error(t("toasts.copyUrlFailed"))
-            )
-          }
-        >
-          <Copy className="h-3.5 w-3.5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" title={t("mirrors.remove")} aria-label={t("mirrors.remove")} onClick={() => void act(store.remove(downloadId, m.id))}>
-          <Trash2 className="h-3.5 w-3.5" />
-        </Button>
+        {compact ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                title={t("detailedView.moreActions")}
+                aria-label={t("detailedView.moreActions")}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            {/* No focus return: Replace URL focuses its field, which closes on blur. */}
+            <DropdownMenuContent align="end" onCloseAutoFocus={(e) => e.preventDefault()}>
+              <DropdownMenuItem onClick={test}>
+                <RefreshCw className="me-2 h-3.5 w-3.5" />
+                {t("mirrors.test")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEditing(true)}>
+                <Pencil className="me-2 h-3.5 w-3.5" />
+                {t("mirrors.replaceUrl")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={copyUrl}>
+                <Copy className="me-2 h-3.5 w-3.5" />
+                {t("mirrors.copyUrl")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={remove} className="text-destructive focus:text-destructive">
+                <Trash2 className="me-2 h-3.5 w-3.5" />
+                {t("mirrors.remove")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <>
+            <Button variant="ghost" size="icon" className="h-7 w-7" title={t("mirrors.test")} aria-label={t("mirrors.test")} onClick={test}>
+              <RefreshCw className="h-3.5 w-3.5" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7" title={t("mirrors.replaceUrl")} aria-label={t("mirrors.replaceUrl")} onClick={() => setEditing(true)}>
+              <Pencil className="h-3.5 w-3.5" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7" title={t("mirrors.copyUrl")} aria-label={t("mirrors.copyUrl")} onClick={copyUrl}>
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" title={t("mirrors.remove")} aria-label={t("mirrors.remove")} onClick={remove}>
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </>
+        )}
       </td>
     </tr>
   );
@@ -189,6 +234,8 @@ export function MirrorsTab({ download: d }: { download: DetailedDownload }) {
   const set = useMirrorStore((s) => s.sets.get(d.id));
   const activity = useMirrorStore((s) => s.activity.get(d.id) ?? EMPTY);
   const [newUrls, setNewUrls] = useState("");
+  const [tableRef, tableWidth] = useElementWidth();
+  const compact = tableWidth !== null && tableWidth < FULL_TABLE_WIDTH;
 
   useEffect(() => {
     void useMirrorStore.getState().load(d.id);
@@ -244,32 +291,41 @@ export function MirrorsTab({ download: d }: { download: DetailedDownload }) {
         <span>{t(verified ? "mirrors.verifiedNote" : "mirrors.unverifiedNote")}</span>
       </p>
 
-      {/* The fixed columns alone are ~41rem: without a minimum width the Source
-          column collapses to nothing in the narrow inspector and its text spills
-          over the next header. Below that width only the table scrolls. */}
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[52rem] table-fixed">
+      {/* The full table's fixed columns alone are ~41rem. Narrower than
+          FULL_TABLE_WIDTH it shows only the main columns, and a row's buttons
+          move to a menu; speed, connections, priority and limit come back when
+          the inspector is wide enough. */}
+      <div ref={tableRef} className="mt-3 overflow-x-auto">
+        <table className={cn("w-full table-fixed", !compact && "min-w-[52rem]")}>
           <colgroup>
             <col />
-            <col className="w-28" />
+            <col className={compact ? "w-24" : "w-28"} />
             <col className="w-20" />
-            <col className="w-20" />
-            <col className="w-16" />
-            <col className="w-16" />
-            <col className="w-20" />
+            {!compact && (
+              <>
+                <col className="w-20" />
+                <col className="w-16" />
+                <col className="w-16" />
+                <col className="w-20" />
+              </>
+            )}
             <col className="w-12" />
-            <col className="w-32" />
+            <col className={compact ? "w-9" : "w-32"} />
           </colgroup>
           <thead className="text-start text-muted-foreground">
             <tr>
-              <th className="pb-1 text-start font-normal">{t("mirrors.source")}</th>
-              <th className="pb-1 text-start font-normal">{t("mirrors.testResult")}</th>
-              <th className="pb-1 text-start font-normal">{t("mirrors.status")}</th>
-              <th className="pb-1 text-start font-normal">{t("mirrors.speed")}</th>
-              <th className="pb-1 text-start font-normal" title={t("mirrors.connectionsSegmentsHint")}>{t("mirrors.connectionsSegments")}</th>
-              <th className="pb-1 text-start font-normal">{t("mirrors.priority")}</th>
-              <th className="pb-1 text-start font-normal">{t("mirrors.limit")}</th>
-              <th className="pb-1 text-start font-normal">{t("mirrors.enabled")}</th>
+              <th className="truncate pb-1 pe-2 text-start font-normal">{t("mirrors.source")}</th>
+              <th className="truncate pb-1 pe-2 text-start font-normal">{t("mirrors.testResult")}</th>
+              <th className="truncate pb-1 pe-2 text-start font-normal">{t("mirrors.status")}</th>
+              {!compact && (
+                <>
+                  <th className="pb-1 text-start font-normal">{t("mirrors.speed")}</th>
+                  <th className="pb-1 text-start font-normal" title={t("mirrors.connectionsSegmentsHint")}>{t("mirrors.connectionsSegments")}</th>
+                  <th className="pb-1 text-start font-normal">{t("mirrors.priority")}</th>
+                  <th className="pb-1 text-start font-normal">{t("mirrors.limit")}</th>
+                </>
+              )}
+              <th className="truncate pb-1 text-start font-normal">{t("mirrors.enabled")}</th>
               <th />
             </tr>
           </thead>
@@ -283,14 +339,25 @@ export function MirrorsTab({ download: d }: { download: DetailedDownload }) {
               <td className="pe-2">
                 <Activity a={byId.get("primary")} />
               </td>
-              <td className="pe-2 tabular-nums">{byId.get("primary")?.speed ? formatSpeed(byId.get("primary")!.speed) : "—"}</td>
-              <td className="pe-2 tabular-nums">
-                {byId.get("primary") ? `${byId.get("primary")!.active_connections} · ${byId.get("primary")!.segments_completed}` : "—"}
-              </td>
-              <td colSpan={4} />
+              {!compact && (
+                <>
+                  <td className="pe-2 tabular-nums">{byId.get("primary")?.speed ? formatSpeed(byId.get("primary")!.speed) : "—"}</td>
+                  <td className="pe-2 tabular-nums">
+                    {byId.get("primary") ? `${byId.get("primary")!.active_connections} · ${byId.get("primary")!.segments_completed}` : "—"}
+                  </td>
+                </>
+              )}
+              <td colSpan={compact ? 2 : 4} />
             </tr>
             {mirrors.map((m) => (
-              <MirrorRow key={m.id} downloadId={d.id} mirror={m} activity={byId.get(m.id)} inUse={set?.active_source === m.id} />
+              <MirrorRow
+                key={m.id}
+                downloadId={d.id}
+                mirror={m}
+                activity={byId.get(m.id)}
+                inUse={set?.active_source === m.id}
+                compact={compact}
+              />
             ))}
           </tbody>
         </table>
