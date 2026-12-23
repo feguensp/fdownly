@@ -244,52 +244,57 @@ export function MirrorsTab({ download: d }: { download: DetailedDownload }) {
         <span>{t(verified ? "mirrors.verifiedNote" : "mirrors.unverifiedNote")}</span>
       </p>
 
-      <table className="mt-3 w-full table-fixed">
-        <colgroup>
-          <col />
-          <col className="w-28" />
-          <col className="w-20" />
-          <col className="w-20" />
-          <col className="w-16" />
-          <col className="w-16" />
-          <col className="w-20" />
-          <col className="w-12" />
-          <col className="w-32" />
-        </colgroup>
-        <thead className="text-start text-muted-foreground">
-          <tr>
-            <th className="pb-1 text-start font-normal">{t("mirrors.source")}</th>
-            <th className="pb-1 text-start font-normal">{t("mirrors.testResult")}</th>
-            <th className="pb-1 text-start font-normal">{t("mirrors.status")}</th>
-            <th className="pb-1 text-start font-normal">{t("mirrors.speed")}</th>
-            <th className="pb-1 text-start font-normal" title={t("mirrors.connectionsSegmentsHint")}>{t("mirrors.connectionsSegments")}</th>
-            <th className="pb-1 text-start font-normal">{t("mirrors.priority")}</th>
-            <th className="pb-1 text-start font-normal">{t("mirrors.limit")}</th>
-            <th className="pb-1 text-start font-normal">{t("mirrors.enabled")}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          <tr className="border-t">
-            <td className="max-w-0 truncate py-1.5 pe-2" title={shortUrl(d.final_url ?? d.url)}>
-              <span className="font-medium">{host(d.final_url ?? d.url)}</span>
-              {!set?.active_source && mirrors.length > 0 && <span className="ms-2 text-muted-foreground">{t("mirrors.primary")}</span>}
-            </td>
-            <td className="pe-2 text-muted-foreground">{t("mirrors.primary")}</td>
-            <td className="pe-2">
-              <Activity a={byId.get("primary")} />
-            </td>
-            <td className="pe-2 tabular-nums">{byId.get("primary")?.speed ? formatSpeed(byId.get("primary")!.speed) : "—"}</td>
-            <td className="pe-2 tabular-nums">
-              {byId.get("primary") ? `${byId.get("primary")!.active_connections} · ${byId.get("primary")!.segments_completed}` : "—"}
-            </td>
-            <td colSpan={4} />
-          </tr>
-          {mirrors.map((m) => (
-            <MirrorRow key={m.id} downloadId={d.id} mirror={m} activity={byId.get(m.id)} inUse={set?.active_source === m.id} />
-          ))}
-        </tbody>
-      </table>
+      {/* The fixed columns alone are ~41rem: without a minimum width the Source
+          column collapses to nothing in the narrow inspector and its text spills
+          over the next header. Below that width only the table scrolls. */}
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[52rem] table-fixed">
+          <colgroup>
+            <col />
+            <col className="w-28" />
+            <col className="w-20" />
+            <col className="w-20" />
+            <col className="w-16" />
+            <col className="w-16" />
+            <col className="w-20" />
+            <col className="w-12" />
+            <col className="w-32" />
+          </colgroup>
+          <thead className="text-start text-muted-foreground">
+            <tr>
+              <th className="pb-1 text-start font-normal">{t("mirrors.source")}</th>
+              <th className="pb-1 text-start font-normal">{t("mirrors.testResult")}</th>
+              <th className="pb-1 text-start font-normal">{t("mirrors.status")}</th>
+              <th className="pb-1 text-start font-normal">{t("mirrors.speed")}</th>
+              <th className="pb-1 text-start font-normal" title={t("mirrors.connectionsSegmentsHint")}>{t("mirrors.connectionsSegments")}</th>
+              <th className="pb-1 text-start font-normal">{t("mirrors.priority")}</th>
+              <th className="pb-1 text-start font-normal">{t("mirrors.limit")}</th>
+              <th className="pb-1 text-start font-normal">{t("mirrors.enabled")}</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-t">
+              <td className="max-w-0 truncate py-1.5 pe-2" title={shortUrl(d.final_url ?? d.url)}>
+                <span className="font-medium">{host(d.final_url ?? d.url)}</span>
+                {!set?.active_source && mirrors.length > 0 && <span className="ms-2 text-muted-foreground">{t("mirrors.primary")}</span>}
+              </td>
+              <td className="pe-2 text-muted-foreground">{t("mirrors.primary")}</td>
+              <td className="pe-2">
+                <Activity a={byId.get("primary")} />
+              </td>
+              <td className="pe-2 tabular-nums">{byId.get("primary")?.speed ? formatSpeed(byId.get("primary")!.speed) : "—"}</td>
+              <td className="pe-2 tabular-nums">
+                {byId.get("primary") ? `${byId.get("primary")!.active_connections} · ${byId.get("primary")!.segments_completed}` : "—"}
+              </td>
+              <td colSpan={4} />
+            </tr>
+            {mirrors.map((m) => (
+              <MirrorRow key={m.id} downloadId={d.id} mirror={m} activity={byId.get(m.id)} inUse={set?.active_source === m.id} />
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="mt-3 flex gap-2">
         <Input
