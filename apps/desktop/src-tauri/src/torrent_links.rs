@@ -153,6 +153,12 @@ pub fn open_default_apps_settings() -> Result<(), String> {
     platform::open_default_apps()
 }
 
+/// Update the icons of links and files registered by an older version.
+#[cfg(windows)]
+pub fn refresh_icons() {
+    platform::refresh_icons();
+}
+
 #[cfg(windows)]
 mod platform {
     use super::HandlerStatus;
@@ -162,6 +168,9 @@ mod platform {
 
     const MAGNET_PROGID: &str = "FDownly.Magnet";
     const TORRENT_PROGID: &str = "FDownly.Torrent";
+    /// Icon resources in the program (build.rs).
+    const MAGNET_ICON: u16 = 32601;
+    const TORRENT_ICON: u16 = 32602;
     const CAPABILITIES: &str = r"Software\FDownly\Capabilities";
 
     fn exe() -> Result<String, String> {
@@ -185,6 +194,35 @@ mod platform {
         }
         let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
         Some(String::from_utf16_lossy(&buf[..end]))
+    }
+
+    /// A `DefaultIcon` value: a negative number names a resource, not a position.
+    fn icon_value(exe: &str, id: u16) -> String {
+        format!("\"{exe}\",-{id}")
+    }
+
+    /// Give links and files registered by an older version their own icons.
+    /// Changes only keys that show this program's icon.
+    pub fn refresh_icons() {
+        if crate::msix::is_packaged() {
+            return;
+        }
+        let (Ok(exe), Ok(classes)) = (exe(), RegKey::predef(HKEY_CURRENT_USER).open_subkey(r"Software\Classes")) else {
+            return;
+        };
+        let old = format!("\"{exe}\",0");
+        let mut changed = false;
+        for (name, id) in [(MAGNET_PROGID, MAGNET_ICON), (TORRENT_PROGID, TORRENT_ICON), ("magnet", MAGNET_ICON)] {
+            let Ok(key) = classes.open_subkey_with_flags(format!(r"{name}\DefaultIcon"), winreg::enums::KEY_READ | winreg::enums::KEY_WRITE) else {
+                continue;
+            };
+            if key.get_value::<String, _>("").is_ok_and(|v| v.eq_ignore_ascii_case(&old)) {
+                changed |= key.set_value("", &icon_value(&exe, id)).is_ok();
+            }
+        }
+        if changed {
+            notify_shell();
+        }
     }
 
     fn is_us(path: Option<String>) -> bool {
@@ -232,23 +270,22 @@ mod platform {
         let classes = hkcu.open_subkey_with_flags(r"Software\Classes", winreg::enums::KEY_ALL_ACCESS).map_err(|e| e.to_string())?;
         let exe = exe()?;
         let command = format!("\"{exe}\" \"%1\"");
-        let icon = format!("\"{exe}\",0");
         if enabled {
-            let progid = |name: &str, label: &str, url: bool| -> std::io::Result<()> {
+            let progid = |name: &str, label: &str, icon: u16, url: bool| -> std::io::Result<()> {
                 let (key, _) = classes.create_subkey(name)?;
                 key.set_value("", &label)?;
                 if url {
                     key.set_value("URL Protocol", &"")?;
                 }
-                key.create_subkey("DefaultIcon")?.0.set_value("", &icon)?;
+                key.create_subkey("DefaultIcon")?.0.set_value("", &icon_value(&exe, icon))?;
                 key.create_subkey(r"shell\open\command")?.0.set_value("", &command)?;
                 Ok(())
             };
-            progid(MAGNET_PROGID, "Magnet link", true).map_err(|e| e.to_string())?;
-            progid(TORRENT_PROGID, "Torrent file", false).map_err(|e| e.to_string())?;
+            progid(MAGNET_PROGID, "Magnet link", MAGNET_ICON, true).map_err(|e| e.to_string())?;
+            progid(TORRENT_PROGID, "Torrent file", TORRENT_ICON, false).map_err(|e| e.to_string())?;
             // The scheme itself, so links open in FDownly when no app was
             // picked in Default apps.
-            progid("magnet", "URL:Magnet link", true).map_err(|e| e.to_string())?;
+            progid("magnet", "URL:Magnet link", MAGNET_ICON, true).map_err(|e| e.to_string())?;
             let (ext, _) = classes.create_subkey(".torrent").map_err(|e| e.to_string())?;
             ext.set_value("", &TORRENT_PROGID).map_err(|e| e.to_string())?;
             ext.set_value("Content Type", &"application/x-bittorrent").map_err(|e| e.to_string())?;

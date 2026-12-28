@@ -152,6 +152,8 @@ pub fn run() {
                         let _ = handle.emit("browser-pairing-changed", status);
                     });
                     native_host::register(state.data_dir.clone(), state.portable);
+                    #[cfg(windows)]
+                    torrent_links::refresh_icons();
 
                     app.manage(state);
                     extensions::refresh(&app.state::<AppState>());

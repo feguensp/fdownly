@@ -61,12 +61,14 @@
              default. Both arrive as the first command-line argument. -->
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="magnet">
+            <uap:Logo>Assets\magnet.png</uap:Logo>
             <uap:DisplayName>Magnet link</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="torrent">
             <uap:DisplayName>Torrent file</uap:DisplayName>
+            <uap:Logo>Assets\torrent.png</uap:Logo>
             <uap:SupportedFileTypes>
               <uap:FileType ContentType="application/x-bittorrent">.torrent</uap:FileType>
             </uap:SupportedFileTypes>

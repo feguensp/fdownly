@@ -97,6 +97,8 @@ foreach ($icon in 'StoreLogo.png', 'Square44x44Logo.png', 'Square150x150Logo.png
 # (altform-unplated) and light (altform-lightunplated) taskbars. Windows only
 # finds them through resources.pri, which is made below.
 Copy-Item (Join-Path $icons 'Square44x44Logo.targetsize-*.png') (Join-Path $stage 'Assets')
+# Icons of magnet links and .torrent files (scripts/build-file-icons.mjs).
+Copy-Item (Join-Path $icons 'files/*.png') (Join-Path $stage 'Assets')
 
 $esc = { param($s) [Security.SecurityElement]::Escape($s) }
 $manifest = (Get-Content (Join-Path $desktop 'packaging/msix/AppxManifest.xml') -Raw).

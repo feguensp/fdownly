@@ -33,5 +33,19 @@ fn main() {
         table,
     )
     .unwrap();
-    tauri_build::build()
+
+    // Icons of the links and files FDownly opens. The numbers are used in
+    // src/torrent_links.rs. They must be above 32512, the app's own icon:
+    // Windows shows the lowest one for the program.
+    let icons = env::current_dir().unwrap().join("icons/files");
+    let mut resources = String::new();
+    for (id, name) in [(32601, "magnet.ico"), (32602, "torrent.ico")] {
+        let path = icons.join(name);
+        println!("cargo:rerun-if-changed={}", path.display());
+        let path = path.display().to_string().replace('\\', "/");
+        resources.push_str(&format!("{id} ICON \"{path}\"\n"));
+    }
+    let windows = tauri_build::WindowsAttributes::new().append_rc_content(resources);
+    tauri_build::try_build(tauri_build::Attributes::new().windows_attributes(windows))
+        .expect("failed to run the Tauri build script");
 }

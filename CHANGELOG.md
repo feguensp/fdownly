@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- On Windows, `.torrent` files and magnet links that open with FDownly have their own icons instead of the app's.
+
 ## [1.15.0] - 2026-12-28
 
 ### ✨ New Features

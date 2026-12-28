@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">FDownly magnet link</title>
+  <defs>
+    <radialGradient id="page" cx="8%" cy="0%" r="110%">
+      <stop stop-color="#304960"/><stop offset=".6" stop-color="#102b43"/><stop offset="1" stop-color="#041c33"/>
+    </radialGradient>
+    <linearGradient id="fold" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#ffbe46"/><stop offset=".5" stop-color="#fba52a"/><stop offset="1" stop-color="#d17a10"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="35%" y1="0%" x2="57%" y2="100%">
+      <stop stop-color="#fff"/><stop offset=".66" stop-color="#d6e7f8"/><stop offset="1" stop-color="#eaf3ff"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" x2="1">
+      <stop stop-color="#e2841a"/><stop offset="1" stop-color="#ffbe46"/>
+    </linearGradient>
+  </defs>
+  <path d="M58 10H150L220 80V224Q220 246 198 246H58Q36 246 36 224V32Q36 10 58 10Z" fill="url(#page)"/>
+  <path d="M58 11.5H149.4L218.5 80.6V224Q218.5 244.5 198 244.5H58Q37.5 244.5 37.5 224V32Q37.5 11.5 58 11.500Z" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
+  <path d="M150 10L220 80H166Q150 80 150 64Z" fill="url(#fold)"/>
+  <path d="M66 172V146A62 62 0 0 1 190 146V172H151V146A23 23 0 0 0 105 146V172Z" fill="url(#silk)"/>
+  <path d="M66 183H105V207Q105 214 98 214H73Q66 214 66 207ZM151 183H190V207Q190 214 183 214H158Q151 214 151 207Z" fill="url(#amber)"/>
+</svg>
