@@ -148,8 +148,8 @@ git clone https://github.com/feguensp/fdownly.git
 cd fdownly
 pnpm install
 
-pnpm tauri dev      # run the app in development mode
-pnpm tauri build    # build the installers into target/release/bundle
+pnpm dev                                      # run the app in development mode
+pnpm --filter @fdownly/desktop tauri build    # build the installers into target/release/bundle
 ```
 
 ---

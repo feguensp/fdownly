@@ -131,7 +131,7 @@ pnpm --filter @fdownly/extension run build:firefox
 node scripts/check-extension-manifests.mjs
 
 # Build the desktop installers (target/release/bundle)
-pnpm tauri build
+pnpm --filter @fdownly/desktop tauri build
 ```
 
 To build only the extension on GitHub, run **Build Browser Extensions** by hand from the Actions tab. Its ZIPs are kept with the run.

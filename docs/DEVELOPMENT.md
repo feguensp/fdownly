@@ -21,7 +21,7 @@ Run these from the repository root:
 
 ```bash
 # Desktop app, with hot reload
-pnpm tauri dev
+pnpm dev
 
 # Interface only, in a browser at http://localhost:1420
 # (no engine: downloads do not run)
@@ -35,7 +35,7 @@ pnpm ext:dev            # Chrome
 pnpm ext:dev:firefox    # Firefox
 
 # Installers, in target/release/bundle
-pnpm tauri build
+pnpm --filter @fdownly/desktop tauri build
 ```
 
 > The development build uses the same data folder as an installed FDownly

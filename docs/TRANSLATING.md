@@ -84,7 +84,7 @@ You need [Node.js](https://nodejs.org/) 24+ and [pnpm](https://pnpm.io/) 9+ inst
    > Don't use `pnpm i18n:extract` for this. It deletes keys that the code builds
    > at run time, such as `status.*`.
 
-7. **Try it:** run the app (`pnpm tauri dev`), open **Settings ▸ General**,
+7. **Try it:** run the app (`pnpm dev`), open **Settings ▸ General**,
    and pick your language. Then open a Pull Request. 🎉
 
 ---

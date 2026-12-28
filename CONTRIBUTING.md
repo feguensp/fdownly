@@ -13,7 +13,7 @@ cd fdownly
 pnpm install
 
 # Run the desktop app in development mode
-pnpm tauri dev
+pnpm dev
 ```
 
 ## 📋 Prerequisites
@@ -44,10 +44,10 @@ fdownly/
 
 ```bash
 # Development mode with hot reload
-pnpm tauri dev
+pnpm dev
 
 # Build for production
-pnpm tauri build
+pnpm --filter @fdownly/desktop tauri build
 ```
 
 ### CLI

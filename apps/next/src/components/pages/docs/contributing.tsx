@@ -99,8 +99,8 @@ export function ContributingDocsPage({ locale }: { locale: Locale }) {
       <h3>{tx("Desktop App")}</h3>
       <div className="not-prose my-4 space-y-2">
         {[
-          { cmd: "pnpm tauri dev", desc: tx("Development mode with hot reload") },
-          { cmd: "pnpm tauri build", desc: tx("Build for production") },
+          { cmd: "pnpm dev", desc: tx("Development mode with hot reload") },
+          { cmd: "pnpm --filter @fdownly/desktop tauri build", desc: tx("Build for production") },
         ].map((c) => (
           <div key={c.cmd} className="flex items-center justify-between gap-3 rounded-lg border p-3">
             <code className="text-xs font-mono">{c.cmd}</code>
