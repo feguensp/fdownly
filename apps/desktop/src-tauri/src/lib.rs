@@ -256,6 +256,7 @@ pub fn run() {
             commands::finish_recording,
             commands::cancel_download,
             commands::delete_download,
+            commands::prune_history,
             commands::update_download,
             commands::get_downloads,
             commands::probe_link,

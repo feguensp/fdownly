@@ -59,6 +59,21 @@ const isTauri = () => typeof window !== 'undefined' && (window as any).__TAURI_I
 function AppContent() {
   useNetworkPolicy();
   const theme = useSettingsStore((s) => s.settings.theme);
+  const historyDays = useSettingsStore((s) => s.loaded && s.settings.history_days);
+  useEffect(() => {
+    if (!historyDays || !("__TAURI_INTERNALS__" in window)) return;
+    const prune = async () => {
+      try {
+        const { invoke } = await import("@tauri-apps/api/core");
+        await invoke("prune_history", { days: historyDays });
+      } catch (error) {
+        console.error("History cleanup failed", error);
+      }
+    };
+    const initial = setTimeout(prune, 5000);
+    const daily = setInterval(prune, 86_400_000);
+    return () => { clearTimeout(initial); clearInterval(daily); };
+  }, [historyDays]);
   const defaultDownloadPath = useSettingsStore((s) => s.settings.default_download_path);
   const setDefaultDownloadPath = useSettingsStore((s) => s.setDefaultDownloadPath);
   const { showBulkDeleteDialog, setShowBulkDeleteDialog } = useUIStore();

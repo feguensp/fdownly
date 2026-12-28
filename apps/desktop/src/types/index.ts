@@ -83,7 +83,7 @@ export interface Checksum {
 }
 
 /** What the computer does once all downloads have finished. */
-export type AfterDownloadsAction = "none" | "shutdown" | "sleep" | "hibernate";
+export type AfterDownloadsAction = "none" | "shutdown" | "sleep" | "hibernate" | "quit";
 
 export type DownloadStatus =
   | "pending"
@@ -254,6 +254,7 @@ export interface Schedule {
 }
 
 export type PostAction =
+  | "quit"
   | "none"
   | "shutdown"
   | "sleep"
@@ -308,6 +309,8 @@ export interface Settings {
   auto_check_updates: boolean;
   /** Settings ▸ General ▸ Sleep ▸ When all downloads finish (kept by the app). */
   after_downloads_action?: AfterDownloadsAction;
+  history_days?: number;
+  filename_style?: "original" | "clean" | "site" | "date" | "site-date";
   // Localization
   /** UI language as a BCP-47 code (e.g. "en", "fa"). */
   language: string;

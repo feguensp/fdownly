@@ -381,6 +381,11 @@ pub async fn delete_download(
         .await
 }
 
+#[tauri::command]
+pub async fn prune_history(state: State<'_, AppState>, days: u32) -> Result<(), String> {
+    state.with_core_async(|core| async move { core.prune_history(days).await }).await
+}
+
 /// `null` means "clear this" and a missing field means "leave it". Serde's
 /// default reads both as `None`.
 fn nullable<'de, T, D>(d: D) -> Result<Option<Option<T>>, D::Error>

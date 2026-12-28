@@ -1,4 +1,25 @@
 {
+  "automation": {
+    "selection": "Setelah pilihan selesai",
+    "finished": "Unduhan terpilih selesai",
+    "quit": "Keluar dari FDownly",
+    "countdown": "FDownly akan keluar dalam {{seconds}} dtk.",
+    "duration": "Durasi",
+    "permanent": "Hingga diubah",
+    "until": "Hingga",
+    "restore": "Pulihkan batas tersimpan",
+    "naming": "Saran nama berkas",
+    "namingHint": "Unduhan baru dapat merapikan spasi dan garis bawah serta menambahkan awalan. Nama dapat diedit.",
+    "original": "Nama asli",
+    "clean": "Nama rapi",
+    "site": "Situs + nama",
+    "date": "Tanggal + nama",
+    "site-date": "Tanggal + situs + nama",
+    "history": "Simpan riwayat unduhan selesai",
+    "historyHint": "Hanya catatan lama yang dihapus. Berkas, torrent, dan isi paket tetap tersimpan.",
+    "forever": "Selamanya",
+    "days": "{{days}} hari"
+  },
   "health": {
     "refresh": "Muat ulang halaman sumber di peramban yang dipasangkan dan coba lagi.",
     "login": "Masuk ke situs asal dan minta tautan baru.",

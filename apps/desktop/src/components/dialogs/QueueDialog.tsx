@@ -66,6 +66,7 @@ const DAYS_OF_WEEK = [
 const POST_ACTIONS = [
   { value: 'none', label: 'Do nothing', icon: Play, description: 'Keep the app running' },
   { value: 'notify', label: 'Notify', icon: Bell, description: 'Show a notification' },
+  { value: 'quit', label: 'Quit FDownly', icon: Power, description: 'Quit FDownly' },
   { value: 'sleep', label: 'Sleep', icon: Moon, description: 'Put computer to sleep' },
   { value: 'shutdown', label: 'Shutdown', icon: Power, description: 'Shut down computer' },
   { value: 'hibernate', label: 'Hibernate', icon: Moon, description: 'Hibernate computer' },
@@ -95,6 +96,7 @@ export function QueueDialog({ open, onOpenChange, editQueue }: QueueDialogProps)
   const POST_ACTION_LABELS: Record<string, string> = {
     none: t('queueDialog.postAction.none'),
     notify: t('queueDialog.postAction.notify'),
+    quit: t('automation.quit'),
     sleep: t('queueDialog.postAction.sleep'),
     shutdown: t('queueDialog.postAction.shutdown'),
     hibernate: t('queueDialog.postAction.hibernate'),

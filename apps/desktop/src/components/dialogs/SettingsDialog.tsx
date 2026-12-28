@@ -338,6 +338,29 @@ export function SettingsDialog() {
                     }
                   />
                 </div>
+                <SettingRow label={t('automation.naming')} labelId="naming-label" hint={t('automation.namingHint')}>
+                  <Select value={localSettings.filename_style ?? 'original'}
+                    onValueChange={v => handleChange('filename_style', v as SettingsType['filename_style'])}>
+                    <SelectTrigger aria-labelledby="naming-label" className="w-52"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {['original', 'clean', 'site', 'date', 'site-date'].map(key => (
+                        <SelectItem key={key} value={key}>{t(`automation.${key}`)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </SettingRow>
+                <SettingRow label={t('automation.history')} labelId="history-label" hint={t('automation.historyHint')}>
+                  <Select value={String(localSettings.history_days ?? 0)}
+                    onValueChange={v => handleChange('history_days', Number(v))}>
+                    <SelectTrigger aria-labelledby="history-label" className="w-52"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="0">{t('automation.forever')}</SelectItem>
+                      {[7, 30, 90, 365].map(days => (
+                        <SelectItem key={days} value={String(days)}>{t('automation.days', { days })}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </SettingRow>
                 <SettingRow
                   label={t('settings.deletePermanently.label')}
                   hint={t('settings.deletePermanently.hint', { bin: t(recycleBinKey) })}

@@ -558,7 +558,7 @@ async function checkQueueCompletion(queueId: string) {
   // Power actions get the same 60-second countdown as Settings ▸ General ▸ Sleep ▸
   // When all downloads finish (AfterDownloadsDialog), which also notifies.
   // Like there, not when everything failed: the connection may be down.
-  if (postAction === 'shutdown' || postAction === 'sleep' || postAction === 'hibernate') {
+  if (postAction === 'shutdown' || postAction === 'sleep' || postAction === 'hibernate' || postAction === 'quit') {
     if (!queueDownloads.some((d) => d.status === 'completed')) return;
     // macOS has no hibernate command; it sleeps instead, as before.
     const action = isMac && postAction === 'hibernate' ? 'sleep' : postAction;

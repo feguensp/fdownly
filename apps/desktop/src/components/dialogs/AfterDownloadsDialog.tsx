@@ -14,9 +14,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useDownloadStore } from "@/stores/downloads";
+import { selectionState } from "@/lib/automation";
 import { useSettingsStore } from "@/stores/settings";
 import { usePowerActionStore, type PendingPowerAction, type PowerAction } from "@/stores/power-action";
-import { isTauri } from "@/lib/app-actions";
+import { isTauri, quitApp } from "@/lib/app-actions";
 import { showMainWindow } from "@/lib/system-tray";
 import { notifyAlways } from "@/lib/notifications";
 import i18n from "@/i18n";
@@ -34,7 +35,8 @@ async function runPowerAction(action: PowerAction) {
     return;
   }
   try {
-    await invoke("run_power_action", { action });
+    if (action === "quit") await quitApp();
+    else await invoke("run_power_action", { action });
   } catch (err) {
     toast.error(i18n.t("afterDownloads.failed", { error: String(err) }));
   }
@@ -49,6 +51,20 @@ async function runPowerAction(action: PowerAction) {
  */
 export function AfterDownloadsDialog() {
   const pending = usePowerActionStore((s) => s.pending);
+  const scheduled = usePowerActionStore(s => s.scheduled);
+  useEffect(() => {
+    if (!scheduled) return;
+    const check = () => {
+      const store = usePowerActionStore.getState();
+      if (store.scheduled !== scheduled) return;
+      const state = selectionState(scheduled.ids, useDownloadStore.getState().downloads);
+      if (state === "waiting") return;
+      store.schedule(null);
+      if (state === "finished") store.request({ action: scheduled.action, selection: true });
+    };
+    check();
+    return useDownloadStore.subscribe(check);
+  }, [scheduled]);
   // Downloads seen running since the last time everything finished.
   const ran = useRef(new Set<string>());
 
@@ -99,12 +115,16 @@ function Countdown({ request }: { request: PendingPowerAction }) {
   const { t } = useTranslation();
   const [left, setLeft] = useState(COUNTDOWN_S);
   const { action, queueName } = request;
-  const title = queueName ? t("afterDownloads.queueTitle", { name: queueName }) : t("afterDownloads.title");
+  const message = (count: number) => action === "quit"
+    ? t("automation.countdown", { seconds: count })
+    : t(`afterDownloads.countdown.${action}`, { count });
+  const title = request.selection ? t("automation.finished") :
+    queueName ? t("afterDownloads.queueTitle", { name: queueName }) : t("afterDownloads.title");
 
   // Bring the window up so the countdown can be seen and cancelled.
   useEffect(() => {
     if (isTauri()) void showMainWindow();
-    void notifyAlways(title, t(`afterDownloads.countdown.${action}`, { count: COUNTDOWN_S }));
+    void notifyAlways(title, message(COUNTDOWN_S));
     // Once per request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -125,11 +145,11 @@ function Countdown({ request }: { request: PendingPowerAction }) {
           <Power className="h-5 w-5" />
           {title}
         </AlertDialogTitle>
-        <AlertDialogDescription>{t(`afterDownloads.countdown.${action}`, { count: left })}</AlertDialogDescription>
+        <AlertDialogDescription>{message(left)}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel autoFocus>{t("common.cancel")}</AlertDialogCancel>
-        <AlertDialogAction onClick={() => void runPowerAction(action)}>{t(`afterDownloads.now.${action}`)}</AlertDialogAction>
+        <AlertDialogAction onClick={() => void runPowerAction(action)}>{action === "quit" ? t("automation.quit") : t(`afterDownloads.now.${action}`)}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   );

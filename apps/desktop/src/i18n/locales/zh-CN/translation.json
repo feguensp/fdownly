@@ -1,4 +1,25 @@
 {
+  "automation": {
+    "selection": "所选下载完成后",
+    "finished": "所选下载已完成",
+    "quit": "退出 FDownly",
+    "countdown": "FDownly 将在 {{seconds}} 秒后退出。",
+    "duration": "持续时间",
+    "permanent": "直到更改",
+    "until": "直到",
+    "restore": "恢复已保存的限速",
+    "naming": "建议文件名",
+    "namingHint": "新建下载时可以整理空格和下划线并添加前缀。你可以修改结果。",
+    "original": "原始名称",
+    "clean": "整理名称",
+    "site": "网站 + 名称",
+    "date": "日期 + 名称",
+    "site-date": "日期 + 网站 + 名称",
+    "history": "保留已完成的记录",
+    "historyHint": "仅清除旧记录。保留文件、种子和包内项目。",
+    "forever": "永久",
+    "days": "{{days}} 天"
+  },
   "health": {
     "refresh": "在已配对的浏览器中刷新来源页面，然后重试。",
     "login": "登录来源网站并获取新链接。",

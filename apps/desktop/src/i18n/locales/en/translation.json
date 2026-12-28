@@ -1,4 +1,25 @@
 {
+  "automation": {
+    "selection": "After selection finishes",
+    "finished": "Selected downloads finished",
+    "quit": "Quit FDownly",
+    "countdown": "FDownly will quit in {{seconds}} s.",
+    "duration": "Duration",
+    "permanent": "Until changed",
+    "until": "Until",
+    "restore": "Restore saved limit",
+    "naming": "Suggested filenames",
+    "namingHint": "New Download can tidy spaces and underscores and add a prefix. You can edit the result.",
+    "original": "Original name",
+    "clean": "Clean name",
+    "site": "Site + name",
+    "date": "Date + name",
+    "site-date": "Date + site + name",
+    "history": "Keep completed history",
+    "historyHint": "Removes old records only. Files, torrents and package members are kept.",
+    "forever": "Forever",
+    "days": "{{days}} days"
+  },
   "health": {
     "refresh": "Refresh the source page in your paired browser and try again.",
     "login": "Sign in on the source site and request a new link.",

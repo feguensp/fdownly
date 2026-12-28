@@ -1,4 +1,25 @@
 {
+  "automation": {
+    "selection": "Nach Abschluss der Auswahl",
+    "finished": "Ausgewählte Downloads abgeschlossen",
+    "quit": "FDownly beenden",
+    "countdown": "FDownly wird in {{seconds}} s beendet.",
+    "duration": "Dauer",
+    "permanent": "Bis zur Änderung",
+    "until": "Bis",
+    "restore": "Gespeichertes Limit wiederherstellen",
+    "naming": "Dateinamenvorschläge",
+    "namingHint": "Beim Hinzufügen können Leerzeichen und Unterstriche bereinigt und Präfixe ergänzt werden. Der Name bleibt anpassbar.",
+    "original": "Originalname",
+    "clean": "Bereinigter Name",
+    "site": "Website + Name",
+    "date": "Datum + Name",
+    "site-date": "Datum + Website + Name",
+    "history": "Abgeschlossene Downloads aufbewahren",
+    "historyHint": "Nur alte Einträge werden entfernt. Dateien, Torrents und Paketeinträge bleiben erhalten.",
+    "forever": "Unbegrenzt",
+    "days": "{{days}} Tage"
+  },
   "health": {
     "refresh": "Aktualisiere die Quellseite im gekoppelten Browser und versuche es erneut.",
     "login": "Melde dich auf der Website an und fordere einen neuen Link an.",

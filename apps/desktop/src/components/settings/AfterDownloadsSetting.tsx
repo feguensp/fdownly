@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { isTauri } from "@/lib/app-actions";
 import type { AfterDownloadsAction } from "@/types";
 
-const ALL: Exclude<AfterDownloadsAction, "none">[] = ["shutdown", "sleep", "hibernate"];
+const ALL: Exclude<AfterDownloadsAction, "none">[] = ["shutdown", "sleep", "hibernate", "quit"];
 
 /** Settings ▸ General ▸ Sleep ▸ When all downloads finish (one row). */
 export function AfterDownloadsSetting({
@@ -35,9 +35,9 @@ export function AfterDownloadsSetting({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="none">{t("afterDownloads.option.none")}</SelectItem>
-            {ALL.filter((a) => supported.includes(a) || a === value).map((a) => (
+            {ALL.filter((a) => a === "quit" || supported.includes(a) || a === value).map((a) => (
               <SelectItem key={a} value={a}>
-                {t(`afterDownloads.option.${a}`)}
+                {a === "quit" ? t("automation.quit") : t(`afterDownloads.option.${a}`)}
               </SelectItem>
             ))}
           </SelectContent>

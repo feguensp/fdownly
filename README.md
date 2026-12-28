@@ -59,6 +59,7 @@ FDownly is a **free, open-source download manager** with a Rust engine and a lig
 - Public OneDrive file links that allow direct download, plus individual GitHub and Hugging Face file preview links
 - Streaming video (HLS and DASH) through the browser extension (videos with separate sound, such as most DASH ones, need `ffmpeg` installed)
 - Speed limits per download, per queue and for the whole app
+- Temporary global limits for 15, 30 or 60 minutes or until a local clock time
 - HTTP proxy support, from the system or set by hand (not for torrents)
 - Rules per site: connections, User-Agent, headers and proxy
 - Keep downloads and torrents on one network adapter, such as a VPN's; they stop when it drops
@@ -80,6 +81,9 @@ FDownly is a **free, open-source download manager** with a Rust engine and a lig
 - Queues with their own colour, icon, schedule, speed limit and number of simultaneous downloads
 - Priorities and manual order inside a queue
 - Categories with their own file types and download folders
+- Optional filename suggestions in New Download with date and site prefixes
+- Optional history cleanup after 7, 30, 90 or 365 days. Files, torrents and package entries are kept.
+- Right-click selected downloads to schedule sleep, power off or quit after they finish. Cancel from the same menu or during the 60-second countdown.
 - Packages that group related downloads, with combined progress
 - Link Collector: gather links, check their name, size and availability, then add them to a queue
 - Import and export links as text or CSV; optional clipboard watching

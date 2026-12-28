@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useSettingsStore } from "@/stores/settings";
 import { formatSpeed } from "@/lib/utils";
+import { nextDeadline } from "@/lib/automation";
 
 const KB = 1024;
 const PRESETS = [512, 1024, 5 * 1024, 10 * 1024];
@@ -21,6 +22,8 @@ export function SpeedLimitControl({ className }: { className?: string }) {
   const { t } = useTranslation();
   const saved = useSettingsStore((s) => s.settings.global_speed_limit);
   const [duration, setDuration] = useState(0);
+  const [clock, setClock] = useState("");
+  const missingTime = duration === -1 && !clock;
   const [temporary, setTemporary] = useState<{ limit: number; until: number } | null>(null);
   const limit = temporary ? temporary.limit : saved;
   useEffect(() => setTemporary(null), [saved]);
@@ -43,8 +46,14 @@ export function SpeedLimitControl({ className }: { className?: string }) {
   const apply = async (kb: number, minutes = duration) => {
     const clean = Math.min(MAX_KB, Math.max(0, Math.floor(kb) || 0));
     try {
-      if (isTauri()) await invoke("temporary_speed", { limit: clean * KB, minutes });
-      setTemporary(minutes ? { limit: clean * KB, until: Date.now() + minutes * 60000 } : null);
+      const now = Date.now();
+      const until = minutes === -1 ? nextDeadline(clock, new Date(now)) : now + minutes * 60000;
+      if (until === null) return;
+      if (isTauri()) await invoke("temporary_speed", {
+        limit: clean * KB, minutes: Math.max(0, minutes),
+        seconds: minutes === -1 ? Math.ceil((until - now) / 1000) : null,
+      });
+      setTemporary(minutes ? { limit: clean * KB, until } : null);
       if (!minutes) useSettingsStore.getState().updateSettings({ global_speed_limit: clean * KB || null });
     } catch (error) {
       toast.error(String(error));
@@ -57,22 +66,25 @@ export function SpeedLimitControl({ className }: { className?: string }) {
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <button type="button" className={className} title={t("statusBar.limitHint")}>
-          {temporary && <span>Until {new Date(temporary.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
+          {temporary && <span>{t("automation.until")} {new Date(temporary.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
           <Gauge className="h-3.5 w-3.5" aria-hidden />
           {limit ? t("statusBar.limit", { speed: formatSpeed(limit) }) : t("statusBar.noLimit")}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-72 space-y-3 p-3">
         <div className="flex items-center justify-between">
-          <Label htmlFor="limit-duration">Duration</Label>
+          <Label htmlFor="limit-duration">{t("automation.duration")}</Label>
           <select id="limit-duration" className="bg-background text-xs" value={duration}
             onChange={(e) => setDuration(Number(e.target.value))}>
-            <option value={0}>Until changed</option>
+            <option value={0}>{t("automation.permanent")}</option>
             {[15, 30, 60].map((n) => <option key={n} value={n}>{n} min</option>)}
+            <option value={-1}>{t("automation.until")}…</option>
           </select>
         </div>
+        {duration === -1 && <Input type="time" aria-label={t("automation.until")} value={clock}
+          onChange={e => setClock(e.target.value)} />}
         {temporary && <Button size="sm" variant="outline" onClick={() => apply((saved ?? 0) / KB, 0)}>
-          Restore saved limit
+          {t("automation.restore")}
         </Button>}
         <form
           className="space-y-1.5"
@@ -96,7 +108,7 @@ export function SpeedLimitControl({ className }: { className?: string }) {
               className="h-8 flex-1"
             />
             <span className="text-xs text-muted-foreground">KB/s</span>
-            <Button type="submit" size="sm" className="h-8">{t("statusBar.limitApply")}</Button>
+            <Button disabled={missingTime} type="submit" size="sm" className="h-8">{t("statusBar.limitApply")}</Button>
           </div>
         </form>
         <div className="flex flex-wrap gap-1.5">
@@ -105,6 +117,7 @@ export function SpeedLimitControl({ className }: { className?: string }) {
             size="sm"
             className="h-7 px-2 text-xs"
             aria-pressed={!limit}
+            disabled={missingTime}
             onClick={() => apply(0)}
           >
             {t("statusBar.unlimited")}
@@ -116,6 +129,7 @@ export function SpeedLimitControl({ className }: { className?: string }) {
               size="sm"
               className="h-7 px-2 text-xs"
               aria-pressed={limit === kb * KB}
+              disabled={missingTime}
               onClick={() => apply(kb)}
             >
               {formatSpeed(kb * KB)}

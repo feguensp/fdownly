@@ -48,6 +48,8 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useUIStore } from '@/stores/ui';
+import { useSettingsStore } from '@/stores/settings';
+import { suggestedName } from '@/lib/automation';
 import { useQueuesArray, useQueueStore, translateQueueName } from '@/stores/queues';
 import { useDownloadStore } from '@/stores/downloads';
 import { useCategoryStore, translateCategoryName } from '@/stores/categories';
@@ -67,6 +69,7 @@ const isTauri = () => typeof window !== 'undefined' && (window as any).__TAURI_I
 export function NewDownloadDialog() {
   const { t } = useTranslation();
   const { showNewDownloadDialog, setShowNewDownloadDialog } = useUIStore();
+  const style = useSettingsStore(s => s.settings.filename_style);
   // Bumped whenever URLs are routed here (drop/paste/extension). We re-consume
   // on every change so a link dropped while the dialog is already open still
   // populates the field instead of being ignored.
@@ -350,9 +353,10 @@ export function NewDownloadDialog() {
         const hinted = mediaMeta ? undefined : session?.filename;
         if (info?.error) {
           setProbeError(info.error);
-          setFilename(hinted ?? '');
+          const suggestion = suggestedName(hinted ?? '', url, style);
+          setFilename(suggestion);
           if (hinted) {
-            if (!filenameEditedRef.current) setCustomFilename(hinted);
+            if (!filenameEditedRef.current) setCustomFilename(suggestion);
             updateCategoryFromFilename(hinted);
           }
           setFileSize(null);
@@ -383,6 +387,7 @@ export function NewDownloadDialog() {
               probedName = 'video.ts';
             }
           }
+          probedName = suggestedName(probedName, url, style);
           setFilename(probedName);
           // Only set custom filename if user hasn't edited it
           if (!filenameEditedRef.current) {
@@ -408,7 +413,7 @@ export function NewDownloadDialog() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [url, probeTrigger, updateCategoryFromFilename, showNewDownloadDialog, mediaMeta, browserSession, t]);
+  }, [url, probeTrigger, updateCategoryFromFilename, showNewDownloadDialog, mediaMeta, browserSession, style, t]);
 
   const handlePasteFromClipboard = useCallback(async () => {
     try {

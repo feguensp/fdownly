@@ -52,13 +52,17 @@ struct State {
 impl FDownlyCore {
     /// The override is process-local. Settings keep the permanent limit.
     pub async fn temporary_speed(&self, limit: u64, minutes: u32) {
+        self.temporary_speed_for(limit, Duration::from_secs(minutes as u64 * 60)).await;
+    }
+
+    pub async fn temporary_speed_for(&self, limit: u64, duration: Duration) {
         let mut active = self.slots.temporary_limit.lock().await;
-        if minutes == 0 {
+        if duration.is_zero() {
             *active = None;
             self.download_manager.set_global_speed_limit(self.settings.read().await.global_speed_limit).await;
             return;
         }
-        let until = std::time::SystemTime::now() + Duration::from_secs(minutes as u64 * 60);
+        let until = std::time::SystemTime::now() + duration;
         *active = Some((limit, until));
         self.download_manager.set_global_speed_limit(Some(limit)).await;
         let core = self.clone();

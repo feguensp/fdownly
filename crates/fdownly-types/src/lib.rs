@@ -909,6 +909,7 @@ pub enum PostAction {
     Shutdown,
     Sleep,
     Hibernate,
+    Quit,
     Notify,
     /// Was written as "runcommand" up to 1.13.0.
     #[serde(rename = "run_command", alias = "runcommand")]

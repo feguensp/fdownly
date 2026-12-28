@@ -812,6 +812,13 @@ impl FDownlyCore {
         result
     }
 
+    pub async fn prune_history(&self, days: u32) -> Result<(), FDownlyError> {
+        for id in self.download_manager.db().prune_history(days).await? {
+            self.emit(CoreEvent::DownloadRemoved { id });
+        }
+        Ok(())
+    }
+
     async fn delete_now(&self, id: Uuid, files: recycle::FileRemoval) -> Result<(), FDownlyError> {
         if let Ok(dl) = self.get_download(id).await {
             if dl.torrent.is_some() {

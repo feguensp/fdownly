@@ -10,9 +10,12 @@ export interface PendingPowerAction {
   action: PowerAction;
   /** Set when a queue's "after the queue finishes" action asked for it. */
   queueName?: string;
+  selection?: boolean;
 }
 
 interface PowerActionState {
+  scheduled: { ids: string[]; action: PowerAction } | null;
+  schedule: (scheduled: PowerActionState["scheduled"]) => void;
   pending: PendingPowerAction | null;
   /** Start the countdown. Ignored while another one is running. */
   request: (pending: Omit<PendingPowerAction, "id">) => void;
@@ -22,6 +25,8 @@ interface PowerActionState {
 let nextId = 1;
 
 export const usePowerActionStore = create<PowerActionState>()((set, get) => ({
+  scheduled: null,
+  schedule: scheduled => set({ scheduled }),
   pending: null,
   request: (pending) => {
     if (!get().pending) set({ pending: { ...pending, id: nextId++ } });

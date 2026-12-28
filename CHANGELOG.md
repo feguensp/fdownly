@@ -4,6 +4,11 @@
 
 ### ✨ New Features
 
+- Choose a clock time for a temporary speed limit. The saved limit returns automatically, including when the chosen time falls on the next day.
+- In Settings → Downloads, choose how long to keep completed history. Cleanup is off by default and keeps files, torrents and package members.
+- New Download can clean up suggested names and prefix them with the date, site or both. Original names remain the default.
+- Right-click a selection to schedule sleep, shutdown or quitting FDownly once those files finish. The countdown gives you 60 seconds to cancel. Quitting is also available for queues and all downloads.
+
 - The extension popup shows what happened to the last download and how to fix common handoff problems. It stores only the result and time, and skips private downloads.
 - The download inspector suggests next steps for common errors. When a signed HTTPS link expires, FDownly asks the paired browser once per download per session for a matching link on the active page.
 - New Download accepts public OneDrive files that allow direct downloads and individual file previews from GitHub and Hugging Face.

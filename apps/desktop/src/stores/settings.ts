@@ -8,7 +8,7 @@ const AFTER_DOWNLOADS_KEY = "dlman-after-downloads-action";
 
 const storedAfterDownloadsAction = (): AfterDownloadsAction => {
   const v = globalThis.localStorage?.getItem(AFTER_DOWNLOADS_KEY);
-  return v === "shutdown" || v === "sleep" || v === "hibernate" ? v : "none";
+  return v === "shutdown" || v === "sleep" || v === "hibernate" || v === "quit" ? v : "none";
 };
 
 interface SettingsState {
@@ -62,6 +62,8 @@ const defaultSettings: Settings = {
   // Update settings
   auto_check_updates: globalThis.localStorage?.getItem(AUTO_UPDATE_KEY) !== "false",
   after_downloads_action: storedAfterDownloadsAction(),
+  history_days: Number(globalThis.localStorage?.getItem("fdownly-history-days")) || 0,
+  filename_style: (globalThis.localStorage?.getItem("fdownly-filename-style") as Settings["filename_style"]) || "original",
   // Localization
   language: bootLanguage(),
   font: null,
@@ -97,6 +99,8 @@ export const useSettingsStore = create<SettingsState>()(
       get().saveToBackend();
     },
     updateSettings: (newSettings) => {
+      if (newSettings.history_days !== undefined) globalThis.localStorage?.setItem("fdownly-history-days", String(newSettings.history_days));
+      if (newSettings.filename_style) globalThis.localStorage?.setItem("fdownly-filename-style", newSettings.filename_style);
       if (newSettings.data_saver !== undefined) {
         globalThis.localStorage?.setItem("fdownly-data-saver", String(newSettings.data_saver));
       }
@@ -138,6 +142,8 @@ export const useSettingsStore = create<SettingsState>()(
             data_saver: state.settings.data_saver,
             auto_check_updates: state.settings.auto_check_updates,
             after_downloads_action: state.settings.after_downloads_action,
+            history_days: state.settings.history_days,
+            filename_style: state.settings.filename_style,
           },
           loaded: true,
         }));

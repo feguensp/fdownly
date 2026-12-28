@@ -1,4 +1,25 @@
 {
+  "automation": {
+    "selection": "Ao concluir a seleção",
+    "finished": "Downloads selecionados concluídos",
+    "quit": "Sair do FDownly",
+    "countdown": "O FDownly será fechado em {{seconds}} s.",
+    "duration": "Duração",
+    "permanent": "Até alterar",
+    "until": "Até",
+    "restore": "Restaurar limite salvo",
+    "naming": "Nomes sugeridos",
+    "namingHint": "Novo download pode ajustar espaços e sublinhados e adicionar um prefixo. O resultado é editável.",
+    "original": "Nome original",
+    "clean": "Nome limpo",
+    "site": "Site + nome",
+    "date": "Data + nome",
+    "site-date": "Data + site + nome",
+    "history": "Manter histórico de concluídos",
+    "historyHint": "Remove apenas registros antigos. Mantém arquivos, torrents e itens de pacotes.",
+    "forever": "Sempre",
+    "days": "{{days}} dias"
+  },
   "health": {
     "refresh": "Atualize a página de origem no navegador pareado e tente de novo.",
     "login": "Entre no site e solicite outro link.",

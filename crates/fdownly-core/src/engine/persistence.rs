@@ -10,6 +10,33 @@ use sqlx::{sqlite::{SqliteConnectOptions, SqlitePool, SqliteSynchronous}, Row, S
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
 
+#[tokio::test]
+async fn history_removes_only_old_standalone_records() {
+    let dir = std::env::temp_dir().join(Uuid::new_v4().to_string());
+    let db = DownloadDatabase::new(dir.join("test.db")).await.unwrap();
+    let file = dir.join("file.zip");
+    std::fs::write(&file, b"preserve").unwrap();
+    let mut ids = vec![];
+    for (status, age, torrent) in [
+        ("completed", 31, None), ("completed", 1, None), ("failed", 60, None),
+        ("paused", 60, None), ("completed", 60, Some("{}")),
+    ] {
+        let id = Uuid::new_v4();
+        ids.push(id);
+        sqlx::query("INSERT INTO downloads (id,url,filename,destination,status,queue_id,created_at,completed_at,torrent)
+            VALUES (?, 'https://example.org/file.zip','file.zip', ?, ?, ?, datetime('now'),datetime('now', ?), ?)")
+            .bind(id.to_string()).bind(dir.to_string_lossy().to_string()).bind(status)
+            .bind(Uuid::new_v4().to_string()).bind(format!("-{age} days")).bind(torrent)
+            .execute(&db.pool).await.unwrap();
+    }
+    assert!(db.prune_history(0).await.unwrap().is_empty());
+    assert_eq!(db.prune_history(30).await.unwrap(), vec![ids[0]]);
+    assert!(db.prune_history(30).await.unwrap().is_empty());
+    assert_eq!(std::fs::read(file).unwrap(), b"preserve");
+    db.pool.close().await;
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 /// Database connection pool for download persistence
 #[derive(Clone, Debug)]
 pub struct DownloadDatabase {
@@ -685,6 +712,32 @@ impl DownloadDatabase {
         Ok(())
     }
     
+    /// Remove history only. Do not stop torrents, split packages, or touch files.
+    pub async fn prune_history(&self, days: u32) -> Result<Vec<Uuid>, FDownlyError> {
+        if !matches!(days, 7 | 30 | 90 | 365) {
+            return Ok(Vec::new());
+        }
+        let mut tx = self.pool.begin().await?;
+        let removed: Vec<String> = sqlx::query_scalar(
+            "DELETE FROM downloads WHERE status = 'completed' AND torrent IS NULL
+             AND julianday(completed_at) < julianday('now') - ?
+             AND NOT EXISTS (SELECT 1 FROM package_members WHERE download_id = downloads.id)
+             RETURNING id",
+        )
+        .bind(days)
+        .fetch_all(&mut *tx)
+        .await?;
+        // Unlike segments and scheduling metadata, mirrors have no cascade.
+        for id in &removed {
+            sqlx::query("DELETE FROM download_mirrors WHERE download_id = ?")
+                .bind(id)
+                .execute(&mut *tx)
+                .await?;
+        }
+        tx.commit().await?;
+        Ok(removed.iter().filter_map(|id| id.parse().ok()).collect())
+    }
+
     /// Delete a download and its segments
     pub async fn delete_download(&self, download_id: Uuid) -> Result<(), FDownlyError> {
         // Explicit delete keeps membership consistent even if the FK pragma is disabled.

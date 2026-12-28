@@ -1,4 +1,25 @@
 {
+  "automation": {
+    "selection": "À la fin de la sélection",
+    "finished": "Téléchargements sélectionnés terminés",
+    "quit": "Quitter FDownly",
+    "countdown": "FDownly se fermera dans {{seconds}} s.",
+    "duration": "Durée",
+    "permanent": "Jusqu’au changement",
+    "until": "Jusqu’à",
+    "restore": "Rétablir la limite enregistrée",
+    "naming": "Noms suggérés",
+    "namingHint": "Nouveau téléchargement peut simplifier les espaces et les tirets bas et ajouter un préfixe. Le nom reste modifiable.",
+    "original": "Nom d’origine",
+    "clean": "Nom nettoyé",
+    "site": "Site + nom",
+    "date": "Date + nom",
+    "site-date": "Date + site + nom",
+    "history": "Conserver l’historique terminé",
+    "historyHint": "Seules les anciennes entrées sont supprimées. Les fichiers, torrents et éléments des paquets sont conservés.",
+    "forever": "Toujours",
+    "days": "{{days}} jours"
+  },
   "health": {
     "refresh": "Actualisez la page source dans le navigateur associé puis réessayez.",
     "login": "Connectez-vous au site et demandez un nouveau lien.",

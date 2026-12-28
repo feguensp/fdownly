@@ -76,13 +76,14 @@ pub async fn temporary_speed(
     state: tauri::State<'_, AppState>,
     limit: u64,
     minutes: u32,
+    seconds: Option<u32>,
 ) -> Result<(), String> {
-    if !matches!(minutes, 0 | 15 | 30 | 60) {
+    if !matches!(minutes, 0 | 15 | 30 | 60) || seconds.is_some_and(|s| minutes != 0 || !(1..=93600).contains(&s)) {
         return Err("Invalid duration".into());
     }
     state
         .with_core_async(|core| async move {
-            core.temporary_speed(limit, minutes).await;
+            core.temporary_speed_for(limit, std::time::Duration::from_secs(seconds.unwrap_or(minutes * 60) as u64)).await;
             Ok(())
         })
         .await

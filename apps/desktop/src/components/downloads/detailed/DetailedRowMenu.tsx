@@ -41,6 +41,7 @@ import {
   ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
 import { useQueuesArray, translateQueueName } from "@/stores/queues";
+import { usePowerActionStore } from "@/stores/power-action";
 import { useDownloadStore } from "@/stores/downloads";
 import { useUIStore } from "@/stores/ui";
 import {
@@ -151,6 +152,8 @@ export function DownloadSelectionMenu({ targets, onShowInfo }: { targets: Downlo
   const resumable = targets.filter(canResume);
   const retryable = targets.filter(canRetry);
   const stoppable = targets.filter(canStop);
+  const scheduled = usePowerActionStore(s => s.scheduled);
+  const schedule = usePowerActionStore(s => s.schedule);
   const suffix = targets.length > 1 ? ` (${targets.length})` : "";
 
   const moveToQueue = async (queueId: string) => {
@@ -168,6 +171,26 @@ export function DownloadSelectionMenu({ targets, onShowInfo }: { targets: Downlo
 
   return (
     <ContextMenuContent className="w-56">
+      {(scheduled || (stoppable.length > 0 && !retryable.length)) && (
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>{t("automation.selection")}</ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            {scheduled ? (
+              <ContextMenuItem onClick={() => schedule(null)}>
+                {t("common.cancel")} · {scheduled.action === "quit" ? t("automation.quit") : t(`afterDownloads.option.${scheduled.action}`)}
+                {` (${scheduled.ids.length})`}
+              </ContextMenuItem>
+            ) : (["sleep", "shutdown", "quit"] as const).map(action => (
+              <ContextMenuItem key={action} onClick={() => {
+                schedule({ ids: targets.map(d => d.id), action });
+                toast.info(t("automation.selection") + " · " + (action === "quit" ? t("automation.quit") : t(`afterDownloads.option.${action}`)) + suffix);
+              }}>
+                {action === "quit" ? t("automation.quit") : t(`afterDownloads.option.${action}`)}{suffix}
+              </ContextMenuItem>
+            ))}
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      )}
       {single && canPlay(single) && (
         <ContextMenuItem onClick={() => useUIStore.getState().setPlaying(single.id)}>
           <Film className="me-2 h-4 w-4" />
