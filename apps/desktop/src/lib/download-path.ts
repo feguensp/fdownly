@@ -1,6 +1,7 @@
 // Utilities for determining download paths based on OS and category
 
 import { homeDir } from '@tauri-apps/api/path';
+import { expandHome, joinFolder, nativePath } from '@/lib/native-path';
 import { useCategoryStore, type Category } from '@/stores/categories';
 import { useSettingsStore } from '@/stores/settings';
 
@@ -18,14 +19,14 @@ export async function resolvePath(path: string): Promise<string> {
   if (path.startsWith('~')) {
     try {
       const home = await homeDir();
-      return path.replace(/^~/, home.replace(/\/$/, ''));
+      return expandHome(path, home);
     } catch (err) {
       console.error('Failed to resolve home dir:', err);
       return path;
     }
   }
   
-  return path;
+  return nativePath(path);
 }
 
 /**
@@ -63,7 +64,7 @@ export async function getCategoryDownloadPath(catId: string | null): Promise<str
   }
   
   // Otherwise, add category folder to base path
-  return `${basePath}/${category.name}`;
+  return joinFolder(basePath, category.name);
 }
 
 /**

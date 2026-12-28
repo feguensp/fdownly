@@ -4,6 +4,7 @@ import { useEffect, useCallback, useState } from "react";
 import { Toaster } from "sonner";
 import { toast } from "sonner";
 import { homeDir } from "@tauri-apps/api/path";
+import { expandHome } from "@/lib/native-path";
 import { Layout } from "@/components/layout/Layout";
 import {
   NewDownloadDialog,
@@ -75,6 +76,7 @@ function AppContent() {
     return () => { clearTimeout(initial); clearInterval(daily); };
   }, [historyDays]);
   const defaultDownloadPath = useSettingsStore((s) => s.settings.default_download_path);
+  const settingsLoaded = useSettingsStore((s) => s.loaded);
   const setDefaultDownloadPath = useSettingsStore((s) => s.setDefaultDownloadPath);
   const { showBulkDeleteDialog, setShowBulkDeleteDialog } = useUIStore();
   const { selectedIds, downloads, clearSelection } = useDownloadStore();
@@ -147,13 +149,14 @@ function AppContent() {
     }
   }, [theme, getActualTheme]);
 
-  // Resolve default download path on startup
+  // Resolve a saved `~`. Only once the saved settings are here: until then the
+  // path is a placeholder, and saving it would replace them.
   useEffect(() => {
     const resolveDefaultPath = async () => {
-      if (isTauri() && defaultDownloadPath.startsWith('~')) {
+      if (isTauri() && settingsLoaded && defaultDownloadPath.startsWith('~')) {
         try {
           const home = await homeDir();
-          const resolvedPath = defaultDownloadPath.replace('~', home);
+          const resolvedPath = expandHome(defaultDownloadPath, home);
           setDefaultDownloadPath(resolvedPath);
         } catch (err) {
           console.error('Failed to resolve home directory:', err);
@@ -162,7 +165,7 @@ function AppContent() {
     };
     
     resolveDefaultPath();
-  }, [defaultDownloadPath, setDefaultDownloadPath]);
+  }, [settingsLoaded, defaultDownloadPath, setDefaultDownloadPath]);
 
   // Load settings from backend (SQLite - single source of truth)
   useEffect(() => {

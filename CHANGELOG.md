@@ -6,6 +6,11 @@
 
 - On Windows, `.torrent` files and magnet links that open with FDownly have their own icons instead of the app's.
 
+### 🐛 Bug Fixes
+
+- On Windows, the default download folder and the category folders in it are written with `\` only, such as `C:\Users\me\Downloads`. A folder saved with a `/` is corrected.
+- Starting FDownly no longer risks replacing the saved default download folder and other settings with the defaults.
+
 ## [1.15.0] - 2026-12-28
 
 ### ✨ New Features

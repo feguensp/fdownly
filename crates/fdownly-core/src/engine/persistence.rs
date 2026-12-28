@@ -840,7 +840,7 @@ impl DownloadDatabase {
                 };
                 
                 Ok(Settings {
-                    default_download_path: PathBuf::from(row.get::<String, _>("default_download_path")),
+                    default_download_path: native_separators(row.get("default_download_path")),
                     max_concurrent_downloads: row.get::<i64, _>("max_concurrent_downloads") as u32,
                     default_segments: row.get::<i64, _>("default_segments") as u32,
                     global_speed_limit: row.get::<Option<i64>, _>("global_speed_limit").map(|v| v as u64),
@@ -958,7 +958,7 @@ impl DownloadDatabase {
                 network_adapter = excluded.network_adapter
             "#,
         )
-        .bind(settings.default_download_path.to_string_lossy().to_string())
+        .bind(native_separators(settings.default_download_path.to_string_lossy().into_owned()).to_string_lossy().into_owned())
         .bind(settings.max_concurrent_downloads as i64)
         .bind(settings.default_segments as i64)
         .bind(settings.global_speed_limit.map(|v| v as i64))
@@ -1348,6 +1348,34 @@ async fn tool_preferences_are_opt_in_and_survive_restart() {
     let db = DownloadDatabase::new(&file).await.unwrap();
     let saved = db.load_settings().await.unwrap();
     assert!(saved.auto_install_tools && saved.check_tool_updates);
+    db.pool.close().await;
+    std::fs::remove_file(file).unwrap();
+}
+
+/// A folder with the separators of this system. Older versions saved
+/// `C:\Users\me/Downloads` on Windows.
+fn native_separators(path: String) -> PathBuf {
+    if cfg!(windows) {
+        PathBuf::from(path.replace('/', "\\"))
+    } else {
+        PathBuf::from(path)
+    }
+}
+
+#[cfg(all(test, windows))]
+#[tokio::test]
+async fn default_folder_is_saved_and_loaded_with_backslashes() {
+    let file = std::env::temp_dir().join(format!("fdownly-{}.sqlite", Uuid::new_v4()));
+    let db = DownloadDatabase::new(&file).await.unwrap();
+    let mut settings = db.load_settings().await.unwrap();
+    settings.default_download_path = PathBuf::from(r"D:\Files/Downloads");
+    db.save_settings(&settings).await.unwrap();
+    // PathBuf treats both separators as equal, so compare the text.
+    let text = |s: Settings| s.default_download_path.to_string_lossy().into_owned();
+    assert_eq!(text(db.load_settings().await.unwrap()), r"D:\Files\Downloads");
+    // As an older version left it.
+    sqlx::query(r"UPDATE settings SET default_download_path = 'C:\Users\me/Downloads'").execute(&db.pool).await.unwrap();
+    assert_eq!(text(db.load_settings().await.unwrap()), r"C:\Users\me\Downloads");
     db.pool.close().await;
     std::fs::remove_file(file).unwrap();
 }
