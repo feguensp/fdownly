@@ -46,16 +46,16 @@ node scripts/check-locales.mjs --all
 The release stops if a version does not match the tag, or if a translation is
 incomplete. WXT reads the extension package version. The release job checks both generated manifests and the Firefox minimum of 109.0 before packaging.
 
-The release notes come from the matching changelog section, such as `## [1.13.0] - 2026-12-16`.
+The release notes come from the matching changelog section, such as `## [1.15.0] - YYYY-MM-DD`.
 
 ### Step 2: Commit and Tag
 
 ```bash
 git add .
-git commit -m "Bump version to 1.13.0"
-git tag v1.13.0
+git commit -m "Bump version to 1.15.0"
+git tag v1.15.0
 git push https://github.com/feguino/fdownly.git HEAD:main
-git push https://github.com/feguino/fdownly.git v1.13.0
+git push https://github.com/feguino/fdownly.git v1.15.0
 ```
 
 ### Step 3: GitHub Actions Takes Over

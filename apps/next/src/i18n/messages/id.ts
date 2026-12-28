@@ -127,7 +127,7 @@ export const id: Messages = {
     },
     extension: {
       title: "Kirim unduhan langsung dari browser Anda",
-      body: "FDownly 1.14.0 menyertakan ekstensi browser. Muat sekali di browser Anda untuk memasangkannya dengan aplikasi. Kirim tautan satu per satu, kumpulkan tautan dari suatu laman, atau perbarui tautan kedaluwarsa yang didukung dari tab asli.",
+      body: "FDownly 1.15.0 menyertakan ekstensi browser. Muat sekali di browser Anda untuk memasangkannya dengan aplikasi. Kirim tautan satu per satu, kumpulkan tautan dari suatu laman, atau perbarui tautan kedaluwarsa yang didukung dari tab asli.",
       setup: "Siapkan ekstensi",
     },
     get: {
@@ -165,7 +165,7 @@ export const id: Messages = {
     notInRelease: "Tidak di rilis terbaru. Lihat semua rilis di GitHub.",
     download: "Unduh",
     browserExtension: "Ekstensi peramban",
-    bundledExtension: "Di 1.14.0, buka Pengaturan → Integrasi Browser untuk menyiapkan ekstensi yang dibundel. Unduhan ZIP terpisah bersifat opsional.",
+    bundledExtension: "Di 1.15.0, buka Pengaturan → Integrasi Browser untuk menyiapkan ekstensi yang dibundel. Unduhan ZIP terpisah bersifat opsional.",
   },
   downloadPage: {
     metaTitle: "Unduh",

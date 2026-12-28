@@ -33,10 +33,10 @@ The generated artifact contains the identity in its manifest.
 
 ## Each release
 
-1. Push a stable tag (`v1.13.0`) as usual. For stable tags the Windows job also
+1. Push a stable tag (`v1.15.0`) as usual. For stable tags the Windows job also
    builds `FDownly_<version>_x64.msix` and attaches it to the workflow run as the
    `msstore-msix` artifact. Pre-release tags are skipped: MSIX versions are
-   numbers only (`1.13.0` → `1.13.0.0`).
+   numbers only (`1.15.0` → `1.15.0.0`).
 2. Download the artifact, then in Partner Center create a submission and upload
    the `.msix` under *Packages*. It is unsigned on purpose: the Store signs it.
 3. First submission only, fill in the listing:

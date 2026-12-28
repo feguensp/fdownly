@@ -123,7 +123,7 @@ English, Spanish, French, Russian, Persian (فارسی), Simplified Chinese (简
 
 ## Download
 
-**FDownly 1.14.0** (December 21, 2026) includes the browser extension. The first start helps you add it and download the video tools; both are also in **Settings**. If switching from DLMan, read the [migration notes](docs/REBRANDING.md).
+**FDownly 1.15.0** includes the browser extension. The first start helps you add it and download the video tools; both are also in **Settings**. If switching from DLMan, read the [migration notes](docs/REBRANDING.md).
 
 New installs save files in Downloads by default. In List view, click a row to select it. Click the arrow on the right to show or hide details.
 

@@ -127,7 +127,7 @@ export const zhCN: Messages = {
     },
     extension: {
       title: "直接从浏览器发送下载",
-      body: "FDownly 1.14.0 包括浏览器扩展。在浏览器中加载一次即可将其与应用程序配对。发送单个链接、从页面收集链接或从原始选项卡续订受支持的过期链接。",
+      body: "FDownly 1.15.0 包括浏览器扩展。在浏览器中加载一次即可将其与应用程序配对。发送单个链接、从页面收集链接或从原始选项卡续订受支持的过期链接。",
       setup: "设置扩展",
     },
     get: {
@@ -165,7 +165,7 @@ export const zhCN: Messages = {
     notInRelease: "最新版本中没有。查看 GitHub 上的所有版本。",
     download: "下载",
     browserExtension: "浏览器扩展",
-    bundledExtension: "在1.14.0中，打开设置→浏览器集成来设置捆绑的扩展。单独的 ZIP 下载是可选的。",
+    bundledExtension: "在1.15.0中，打开设置→浏览器集成来设置捆绑的扩展。单独的 ZIP 下载是可选的。",
   },
   downloadPage: {
     metaTitle: "下载",

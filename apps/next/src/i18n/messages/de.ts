@@ -127,7 +127,7 @@ export const de: Messages = {
     },
     extension: {
       title: "Senden Sie Downloads direkt aus Ihrem Browser",
-      body: "FDownly 1.14.0 enthält die Browsererweiterung. Laden Sie es einmal in Ihren Browser, um es mit der App zu koppeln. Senden Sie einzelne Links, sammeln Sie Links von einer Seite oder erneuern Sie einen unterstützten abgelaufenen Link über die ursprüngliche Registerkarte.",
+      body: "FDownly 1.15.0 enthält die Browsererweiterung. Laden Sie es einmal in Ihren Browser, um es mit der App zu koppeln. Senden Sie einzelne Links, sammeln Sie Links von einer Seite oder erneuern Sie einen unterstützten abgelaufenen Link über die ursprüngliche Registerkarte.",
       setup: "Richten Sie die Erweiterung ein",
     },
     get: {
@@ -165,7 +165,7 @@ export const de: Messages = {
     notInRelease: "Nicht in der neuesten Version. Alle Veröffentlichungen finden Sie unter GitHub.",
     download: "Herunterladen",
     browserExtension: "Browser-Erweiterung",
-    bundledExtension: "Öffnen Sie in 1.14.0 Einstellungen → Browser-Integration, um die gebündelte Erweiterung einzurichten. Separate ZIP-Downloads sind optional.",
+    bundledExtension: "Öffnen Sie in 1.15.0 Einstellungen → Browser-Integration, um die gebündelte Erweiterung einzurichten. Separate ZIP-Downloads sind optional.",
   },
   downloadPage: {
     metaTitle: "Herunterladen",

@@ -1,6 +1,6 @@
 # FDownly Architecture
 
-> System design of FDownly. Based on 1.14.0.
+> System design of FDownly. Based on 1.15.0.
 
 ## Project Structure
 
