@@ -25,4 +25,4 @@ Files from the internet can be harmful. FDownly asks before running a program yo
 
 ## Reporting a problem
 
-If you find a security problem in FDownly, report it in the project's [GitHub repository](https://github.com/feguino/fdownly/issues).
+If you find a security problem in FDownly, report it in the project's [GitHub repository](https://github.com/feguensp/fdownly/issues).

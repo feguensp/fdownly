@@ -180,6 +180,18 @@ struct ShareSource {
     sha256: Option<String>,
 }
 
+/// Resources shared by a download and the workers writing its parts.
+#[derive(Clone)]
+pub struct TransferContext {
+    pub temp_dir: PathBuf,
+    pub client: SiteClient,
+    pub rate_limiter: RateLimiter,
+    pub db: DownloadDatabase,
+    pub event_tx: broadcast::Sender<CoreEvent>,
+    pub paused: Arc<AtomicBool>,
+    pub cancelled: Arc<AtomicBool>,
+}
+
 impl DownloadTask {
     /// Create a new download task.
     ///
@@ -189,20 +201,13 @@ impl DownloadTask {
     /// lives.
     pub fn new(
         download: Download,
-        temp_dir: PathBuf,
-        client: impl Into<SiteClient>,
-        rate_limiter: RateLimiter,
-        db: DownloadDatabase,
-        event_tx: broadcast::Sender<CoreEvent>,
-        paused: Arc<AtomicBool>,
-        cancelled: Arc<AtomicBool>,
+        context: TransferContext,
         segment_count: u32,
         max_retries: u32,
         retry_delay_secs: u32,
     ) -> Self {
         Self::new_with_credentials(
-            download, temp_dir, client, rate_limiter, db, event_tx,
-            paused, cancelled, segment_count, max_retries, retry_delay_secs, None,
+            download, context, segment_count, max_retries, retry_delay_secs, None,
         )
     }
 
@@ -210,18 +215,13 @@ impl DownloadTask {
     /// meaning of `temp_dir`.
     pub fn new_with_credentials(
         download: Download,
-        temp_dir: PathBuf,
-        client: impl Into<SiteClient>,
-        rate_limiter: RateLimiter,
-        db: DownloadDatabase,
-        event_tx: broadcast::Sender<CoreEvent>,
-        paused: Arc<AtomicBool>,
-        cancelled: Arc<AtomicBool>,
+        context: TransferContext,
         segment_count: u32,
         max_retries: u32,
         retry_delay_secs: u32,
         credentials: Option<(String, String)>,
     ) -> Self {
+        let TransferContext { temp_dir, client, rate_limiter, db, event_tx, paused, cancelled } = context;
         // Calculate total downloaded from segments if available, otherwise use download.downloaded
         let total_from_segments: u64 = download.segments.iter().map(|s| s.downloaded).sum();
         let initial_downloaded = if total_from_segments > 0 {
@@ -234,7 +234,7 @@ impl DownloadTask {
         Self {
             download,
             temp_dir,
-            client: client.into(),
+            client,
             rate_limiter,
             db,
             event_tx,
@@ -730,13 +730,15 @@ impl DownloadTask {
             self.download.id,
             segment,
             url.to_string(),
-            self.temp_dir.clone(),
-            self.client.clone(),
-            self.rate_limiter.clone(),
-            self.db.clone(),
-            self.event_tx.clone(),
-            self.paused.clone(),
-            self.cancelled.clone(),
+            TransferContext {
+                temp_dir: self.temp_dir.clone(),
+                client: self.client.clone(),
+                rate_limiter: self.rate_limiter.clone(),
+                db: self.db.clone(),
+                event_tx: self.event_tx.clone(),
+                paused: self.paused.clone(),
+                cancelled: self.cancelled.clone(),
+            },
             self.total_downloaded.clone(),
             self.credentials_for(url),
             self.cookies_for(url),
@@ -967,12 +969,7 @@ impl DownloadTask {
                 let speed = smoothed_speed as u64;
                 
                 // Calculate ETA
-                let eta = if speed > 0 && total_size.is_some() {
-                    let remaining = total_size.unwrap().saturating_sub(downloaded);
-                    Some(remaining / speed)
-                } else {
-                    None
-                };
+                let eta = total_size.and_then(|size| size.saturating_sub(downloaded).checked_div(speed));
                 
                 // Emit progress event
                 let _ = event_tx.send(CoreEvent::DownloadProgress {
@@ -1156,7 +1153,7 @@ impl DownloadTask {
                         if let Some(content_range) = range_response.headers().get(reqwest::header::CONTENT_RANGE) {
                             if let Ok(range_str) = content_range.to_str() {
                                 info!("Content-Range: {}", range_str);
-                                if let Some(total) = range_str.split('/').last() {
+                                if let Some(total) = range_str.split('/').next_back() {
                                     if total != "*" { // "*" means unknown size
                                         if let Ok(total_size) = total.parse::<u64>() {
                                             self.download.size = Some(total_size);

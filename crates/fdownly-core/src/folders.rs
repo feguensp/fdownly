@@ -358,7 +358,7 @@ impl FDownlyCore {
         let Some((page, base)) = self.index_page(client, &root).await? else {
             return Err(FDownlyError::InvalidOperation("This page is not a list of files".into()));
         };
-        let last = base.path_segments().and_then(|s| s.filter(|p| !p.is_empty()).next_back().map(decode));
+        let last = base.path_segments().and_then(|mut s| s.rfind(|p| !p.is_empty()).map(decode));
         let title = last.unwrap_or_else(|| base.host_str().unwrap_or("files").to_string());
         let (mut files, mut folders) = read_index(&page, &base);
         let subfolders = !folders.is_empty() && !deep;

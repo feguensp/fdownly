@@ -67,7 +67,7 @@ pub fn run() {
     tracing_subscriber::registry()
         .with(filter)
         .with(tracing_subscriber::fmt::layer())
-        .with(log_forward::TauriLogForwardLayer::default())
+        .with(log_forward::TauriLogForwardLayer)
         .init();
 
     let portable_dir = storage_mode::portable_data_dir().expect("Could not resolve portable storage");

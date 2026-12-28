@@ -4,7 +4,7 @@ FDownly 1.15.0 uses a separate profile. See the [migration notes](REBRANDING.md)
 
 New installs save files in Downloads by default. In List view, click a row to select it. Click the arrow on the right to show or hide details.
 
-Download from [Releases](https://github.com/feguino/fdownly/releases). Each release
+Download from [Releases](https://github.com/feguensp/fdownly/releases). Each release
 has a `SHA256SUMS.txt` file to check your download against.
 
 ## Windows

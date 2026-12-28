@@ -61,4 +61,4 @@ If this policy changes, the new version will be included with the update and the
 
 ## Contact
 
-Questions about this policy can be raised as an issue in the project's [GitHub repository](https://github.com/feguino/fdownly/issues).
+Questions about this policy can be raised as an issue in the project's [GitHub repository](https://github.com/feguensp/fdownly/issues).

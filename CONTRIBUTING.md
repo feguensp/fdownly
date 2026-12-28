@@ -6,7 +6,7 @@ Thank you for your interest in contributing to FDownly! We welcome contributions
 
 ```bash
 # Clone the repository
-git clone https://github.com/feguino/fdownly.git
+git clone https://github.com/feguensp/fdownly.git
 cd fdownly
 
 # Install dependencies
@@ -171,7 +171,7 @@ We're open to feature ideas! When suggesting features:
 
 ## ❓ Questions?
 
-- Check the [documentation](docs/) and existing [issues](https://github.com/feguino/fdownly/issues)
+- Check the [documentation](docs/) and existing [issues](https://github.com/feguensp/fdownly/issues)
 
 ---
 

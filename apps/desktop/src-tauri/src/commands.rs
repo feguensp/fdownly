@@ -54,9 +54,8 @@ fn is_streaming_url(url: &str) -> Option<&'static str> {
     }
 }
 
-#[tauri::command(rename_all = "snake_case")]
-pub async fn add_download(
-    state: State<'_, AppState>,
+#[derive(serde::Deserialize)]
+pub struct AddDownloadRequest {
     url: String,
     destination: String,
     queue_id: String,
@@ -67,7 +66,17 @@ pub async fn add_download(
     referrer: Option<String>,
     checksum: Option<String>,
     mirrors: Option<Vec<String>>,
+}
+
+#[tauri::command(rename_all = "snake_case")]
+pub async fn add_download(
+    state: State<'_, AppState>,
+    request: AddDownloadRequest,
 ) -> Result<Download, String> {
+    let AddDownloadRequest {
+        url, destination, queue_id, category_id, probed_info,
+        start_later, cookies, referrer, checksum, mirrors,
+    } = request;
     tracing::info!("[add_download] URL={} start_later={:?}", &url, start_later);
     // Reject a malformed hash before anything is added (DL-004).
     let checksum = checksum.filter(|c| !c.trim().is_empty());
@@ -85,11 +94,7 @@ pub async fn add_download(
                 core.download_hls_stream(
                     &url,
                     target,
-                    None,
-                    filename,
-                    None,
-                    cookies.clone(),
-                    None,
+                    fdownly_core::StreamOptions { filename, cookies: cookies.clone(), ..Default::default() },
                     auto_start,
                 )
                 .await
@@ -323,14 +328,8 @@ pub async fn cancel_download(state: State<'_, AppState>, id: String) -> Result<(
         .await
 }
 
-/// Start an HLS/DASH media download (called after user approves in dialog).
-/// This is the second half of the unified pipeline:
-/// 1. Extension sends media → server shows dialog (handle_media_download)
-/// 2. User clicks Download → frontend calls this command
-/// 3. This calls core.download_hls_stream() to begin segment downloading
-#[tauri::command(rename_all = "snake_case")]
-pub async fn start_media_download(
-    state: State<'_, AppState>,
+#[derive(serde::Deserialize)]
+pub struct StartMediaRequest {
     master_url: String,
     protocol: String,
     destination: String,
@@ -342,7 +341,22 @@ pub async fn start_media_download(
     cookies: Option<String>,
     referrer: Option<String>,
     start_later: Option<bool>,
+}
+
+/// Start an HLS/DASH media download (called after user approves in dialog).
+/// This is the second half of the unified pipeline:
+/// 1. Extension sends media → server shows dialog (handle_media_download)
+/// 2. User clicks Download → frontend calls this command
+/// 3. This calls core.download_hls_stream() to begin segment downloading
+#[tauri::command(rename_all = "snake_case")]
+pub async fn start_media_download(
+    state: State<'_, AppState>,
+    request: StartMediaRequest,
 ) -> Result<fdownly_types::Download, String> {
+    let StartMediaRequest {
+        master_url, protocol, destination, queue_id, category_id,
+        variant_index, filename, page_title, cookies, referrer, start_later,
+    } = request;
     tracing::info!(
         "[start_media_download] protocol={} variant={:?} start_later={:?}",
         protocol, variant_index, start_later,
@@ -357,11 +371,7 @@ pub async fn start_media_download(
             core.download_hls_stream(
                 &master_url,
                 target,
-                variant_index,
-                filename,
-                page_title,
-                cookies,
-                referrer,
+                fdownly_core::StreamOptions { variant_index, filename, page_title, cookies, referrer },
                 auto_start,
             )
             .await
@@ -1235,10 +1245,8 @@ pub async fn inspect_torrent(
     state.with_core_async(|core| async move { core.inspect_torrent(source).await }).await
 }
 
-/// Add a torrent read by `inspect_torrent`. `selected` lists file indexes.
-#[tauri::command(rename_all = "snake_case")]
-pub async fn add_torrent(
-    state: State<'_, AppState>,
+#[derive(serde::Deserialize)]
+pub struct AddTorrentRequest {
     preview: fdownly_types::TorrentPreview,
     selected: Vec<usize>,
     magnet: Option<String>,
@@ -1246,7 +1254,18 @@ pub async fn add_torrent(
     queue_id: String,
     category_id: Option<String>,
     start_later: Option<bool>,
+}
+
+/// Add a torrent read by `inspect_torrent`. `selected` lists file indexes.
+#[tauri::command(rename_all = "snake_case")]
+pub async fn add_torrent(
+    state: State<'_, AppState>,
+    request: AddTorrentRequest,
 ) -> Result<Download, String> {
+    let AddTorrentRequest {
+        preview, selected, magnet, destination, queue_id,
+        category_id, start_later,
+    } = request;
     if selected.is_empty() {
         return Err("Select at least one file.".into());
     }
@@ -1256,7 +1275,9 @@ pub async fn add_torrent(
     let auto_start = !start_later.unwrap_or(false);
     state
         .with_core_async(|core| async move {
-            core.add_torrent(&preview, &selected, magnet, dest_path, queue_uuid, category_uuid, auto_start)
+            core.add_torrent(&preview, &selected, magnet, fdownly_core::DownloadTarget {
+                destination: dest_path, queue_id: queue_uuid, category_id: category_uuid,
+            }, auto_start)
                 .await
                 .map_err(|e| match e {
                     fdownly_core::FDownlyError::AlreadyExists(_) => fdownly_core::FDownlyError::InvalidOperation(

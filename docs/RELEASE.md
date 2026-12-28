@@ -54,8 +54,8 @@ The release notes come from the matching changelog section, such as `## [1.15.0]
 git add .
 git commit -m "Bump version to 1.15.0"
 git tag v1.15.0
-git push https://github.com/feguino/fdownly.git HEAD:main
-git push https://github.com/feguino/fdownly.git v1.15.0
+git push https://github.com/feguensp/fdownly.git HEAD:main
+git push https://github.com/feguensp/fdownly.git v1.15.0
 ```
 
 ### Step 3: GitHub Actions Takes Over
@@ -73,7 +73,7 @@ The tag starts **Build and Release** (`.github/workflows/release.yml`):
 
 ### Step 4: Verify
 
-1. Go to [GitHub Releases](https://github.com/feguino/fdownly/releases)
+1. Go to [GitHub Releases](https://github.com/feguensp/fdownly/releases)
 2. Check that the latest release has:
    - Desktop app binaries for all platforms
    - Browser extension ZIPs
@@ -141,7 +141,7 @@ To build only the extension on GitHub, run **Build Browser Extensions** by hand 
 ### The release stays a draft
 
 Review the failed job before retrying. If the shared extension artifact expired after seven days, rerun the extension job and its dependent builds.
-1. Go to [Actions](https://github.com/feguino/fdownly/actions)
+1. Go to [Actions](https://github.com/feguensp/fdownly/actions)
 2. Find the failed workflow
 3. Check the step logs for errors
 4. Choose "Re-run failed jobs": the release is published when they pass

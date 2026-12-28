@@ -2,7 +2,7 @@
 
 **Version:** 1.13.0 proposal  
 **Status:** Proposed design; not an implementation audit  
-**Project:** [feguino/fdownly](https://github.com/feguino/fdownly)
+**Project:** [feguensp/fdownly](https://github.com/feguensp/fdownly)
 **Scope:** Desktop main window, download organization, scheduling controls, archive extraction, contextual inspector, and related interaction states.
 
 ## 1. Vision and design principles

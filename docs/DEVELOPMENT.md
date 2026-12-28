@@ -10,7 +10,7 @@
 ## Setup
 
 ```bash
-git clone https://github.com/feguino/fdownly.git
+git clone https://github.com/feguensp/fdownly.git
 cd fdownly
 pnpm install
 ```

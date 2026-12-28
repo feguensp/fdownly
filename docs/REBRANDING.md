@@ -6,7 +6,7 @@ channels. This document tracks the plan and the decisions made so far.
 
 ## Migration status (2026-12-16)
 
-FDownly uses [feguino/fdownly](https://github.com/feguino/fdownly) for source, issues and releases. This is a separate repository. Old links and existing installations may still point to the previous release feed.
+FDownly uses [feguensp/fdownly](https://github.com/feguensp/fdownly) for source, issues and releases. This is a separate repository. Old links and existing installations may still point to the previous release feed.
 
 - The CLI is `fdownly`. Rust crates use the fdownly- prefix and workspace packages use @fdownly.
 - Desktop, Microsoft Store, extension and website icons have been updated.

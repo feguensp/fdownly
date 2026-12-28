@@ -283,7 +283,7 @@ impl DownloadManager {
                     if let Some(content_range) = range_response.headers().get(reqwest::header::CONTENT_RANGE) {
                         if let Ok(range_str) = content_range.to_str() {
                             info!("Content-Range header: {}", range_str);
-                            if let Some(total) = range_str.split('/').last() {
+                            if let Some(total) = range_str.split('/').next_back() {
                                 if total != "*" { // "*" means unknown size
                                     if let Ok(total_size) = total.parse::<u64>() {
                                         size = Some(total_size);
@@ -411,13 +411,15 @@ impl DownloadManager {
         // Create download task with its own rate limiter
         let task = DownloadTask::new_with_credentials(
             download,
-            temp_dir,
-            client,
-            download_rate_limiter,
-            self.db.clone(),
-            self.event_tx.clone(),
-            paused.clone(),
-            cancelled.clone(),
+            super::TransferContext {
+                temp_dir,
+                client,
+                rate_limiter: download_rate_limiter,
+                db: self.db.clone(),
+                event_tx: self.event_tx.clone(),
+                paused: paused.clone(),
+                cancelled: cancelled.clone(),
+            },
             segment_count,
             max_retries,
             retry_delay_secs,

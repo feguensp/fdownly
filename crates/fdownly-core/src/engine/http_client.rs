@@ -59,7 +59,8 @@ pub(super) fn build_client(
         "none" => builder = builder.no_proxy(),
         "manual" => {
             builder = builder.no_proxy();
-            let kinds: [(&Option<String>, fn(String) -> reqwest::Result<Proxy>); 2] =
+            type ProxyBuilder = fn(String) -> reqwest::Result<Proxy>;
+            let kinds: [(&Option<String>, ProxyBuilder); 2] =
                 [(&proxy.http_proxy, Proxy::http), (&proxy.https_proxy, Proxy::https)];
             for (address, for_kind) in kinds {
                 let Some(address) = address.as_deref().map(str::trim).filter(|a| !a.is_empty()) else {

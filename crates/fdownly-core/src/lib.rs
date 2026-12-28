@@ -84,6 +84,16 @@ pub struct DownloadTarget {
     pub category_id: Option<Uuid>,
 }
 
+/// Optional metadata and browser session used to start a stream.
+#[derive(Default)]
+pub struct StreamOptions {
+    pub variant_index: Option<usize>,
+    pub filename: Option<String>,
+    pub page_title: Option<String>,
+    pub cookies: Option<String>,
+    pub referrer: Option<String>,
+}
+
 /// The protocol of a [streaming URL](is_streaming_url).
 fn streaming_protocol(url: &str) -> fdownly_types::MediaProtocol {
     let path = url.split('?').next().unwrap_or(url).to_lowercase();
@@ -354,7 +364,7 @@ impl FDownlyCore {
         if is_streaming_url(url) {
             info!("[add_download] Intercepted streaming URL → HLS pipeline");
             let target = DownloadTarget { destination, queue_id, category_id };
-            return self.download_hls_stream(url, target, None, None, None, cookies, None, auto_start).await;
+            return self.download_hls_stream(url, target, StreamOptions { cookies, ..Default::default() }, auto_start).await;
         }
 
         // Validate URL
@@ -652,11 +662,11 @@ impl FDownlyCore {
                 self.download_hls_stream_with_id(
                     StreamRecord::Existing(id),
                     &d.url,
-                    None,
-                    Some(d.filename.clone()),
-                    None, // page_title lost on resume, but filename is already set
-                    d.cookies.clone(),
-                    None,
+                    StreamOptions {
+                        filename: Some(d.filename.clone()),
+                        cookies: d.cookies.clone(),
+                        ..Default::default()
+                    },
                     true, // auto_start: resume always starts immediately
                 )
                 .await
@@ -849,9 +859,7 @@ impl FDownlyCore {
         preview: &TorrentPreview,
         selected: &[usize],
         magnet: Option<String>,
-        destination: PathBuf,
-        queue_id: Uuid,
-        category_id: Option<Uuid>,
+        target: DownloadTarget,
         auto_start: bool,
     ) -> Result<Download, FDownlyError> {
         let all = self.get_all_downloads().await?;
@@ -862,6 +870,7 @@ impl FDownlyCore {
         }
         self.torrents.save_metadata(&preview.info_hash).await?;
         let magnet = magnet.unwrap_or_else(|| torrent::magnet_for(&preview.info_hash, &preview.name));
+        let DownloadTarget { destination, queue_id, category_id } = target;
         let mut download = torrent::new_torrent_download(preview, selected, destination, queue_id, magnet);
         download.category_id = category_id;
         // Same folder name as an existing download: pick a free one.
@@ -1212,22 +1221,14 @@ impl FDownlyCore {
         &self,
         master_url: &str,
         target: DownloadTarget,
-        variant_index: Option<usize>,
-        filename: Option<String>,
-        page_title: Option<String>,
-        cookies: Option<String>,
-        referrer: Option<String>,
+        options: StreamOptions,
         auto_start: bool,
     ) -> Result<Download, FDownlyError> {
         self.add_stream_in_slot(auto_start, |start| {
             self.download_hls_stream_with_id(
                 StreamRecord::New(target),
                 master_url,
-                variant_index,
-                filename,
-                page_title,
-                cookies,
-                referrer,
+                options,
                 start,
             )
         })
@@ -1243,15 +1244,12 @@ impl FDownlyCore {
         &self,
         record: StreamRecord,
         master_url: &str,
-        variant_index: Option<usize>,
-        filename: Option<String>,
-        page_title: Option<String>,
-        cookies: Option<String>,
-        referrer: Option<String>,
+        options: StreamOptions,
         auto_start: bool,
     ) -> Result<Download, FDownlyError> {
         use crate::media::MediaResolver;
 
+        let StreamOptions { variant_index, filename, page_title, cookies, referrer } = options;
         // Resume and retry continue with the quality and referrer of the start.
         let saved = match record {
             StreamRecord::Existing(id) => self.download_manager.db().load_stream_choice(id).await?,

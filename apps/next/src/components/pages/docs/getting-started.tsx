@@ -24,7 +24,7 @@ export function GettingStartedDocsPage({ locale }: { locale: Locale }) {
       <p>{tx("FDownly is a free, open-source download manager built with Rust. This guide covers installation and basic usage.")}</p>
 
       <h2>{tx("Install the Desktop App")}</h2>
-      <p>{rich("Download the latest release for your operating system from the [download page](/download) or [GitHub Releases](https://github.com/feguino/fdownly/releases/latest).")}</p>
+      <p>{rich("Download the latest release for your operating system from the [download page](/download) or [GitHub Releases](https://github.com/feguensp/fdownly/releases/latest).")}</p>
 
       <CodeBlock id="install-commands" title={tx("Installation")} className="my-4" />
 

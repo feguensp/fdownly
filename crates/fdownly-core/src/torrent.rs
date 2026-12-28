@@ -401,7 +401,7 @@ impl TorrentManager {
                     });
                 }
             }
-            peers.sort_by(|a, b| (b.downloaded + b.uploaded).cmp(&(a.downloaded + a.uploaded)));
+            peers.sort_by_key(|peer| std::cmp::Reverse(peer.downloaded + peer.uploaded));
         }
         TorrentDetails { trackers, peers, running: handle.is_some() }
     }
@@ -698,10 +698,10 @@ impl TorrentManager {
                 return;
             }
 
-            if ticks % 2 == 0 {
+            if ticks.is_multiple_of(2) {
                 let _ = self.events.send(CoreEvent::DownloadUpdated { download: download.clone() });
             }
-            if ticks % SAVE_EVERY == 0 {
+            if ticks.is_multiple_of(SAVE_EVERY) {
                 self.save(&download).await;
             }
         }
@@ -1005,7 +1005,7 @@ mod tests {
         let store = Arc::new(crate::secrets::MemoryStore::new());
         let core = crate::FDownlyCore::with_options(root.join("data"), store, config).await.unwrap();
         let preview = core.inspect_torrent(TorrentSource::File(created.as_bytes().unwrap().to_vec())).await.unwrap();
-        let added = core.add_torrent(&preview, &[], None, root.join("dl"), Uuid::nil(), None, true).await.unwrap();
+        let added = core.add_torrent(&preview, &[], None, crate::DownloadTarget { destination: root.join("dl"), queue_id: Uuid::nil(), category_id: None }, true).await.unwrap();
         assert!(wait_for(20, || core.torrents.is_running(added.id)).await);
         tokio::time::sleep(Duration::from_secs(1)).await;
 
@@ -1080,11 +1080,11 @@ mod tests {
 
         let dest = root.join("downloads");
         let added = core
-            .add_torrent(&preview, &[b_index], None, dest.clone(), Uuid::nil(), None, true)
+            .add_torrent(&preview, &[b_index], None, crate::DownloadTarget { destination: dest.clone(), queue_id: Uuid::nil(), category_id: None }, true)
             .await
             .unwrap();
         assert_eq!(added.size, Some(200_000));
-        assert!(core.add_torrent(&preview, &[], None, dest.clone(), Uuid::nil(), None, false).await.is_err(), "duplicate refused");
+        assert!(core.add_torrent(&preview, &[], None, crate::DownloadTarget { destination: dest.clone(), queue_id: Uuid::nil(), category_id: None }, false).await.is_err(), "duplicate refused");
 
         let done = tokio::time::timeout(Duration::from_secs(60), async {
             loop {
@@ -1249,7 +1249,7 @@ mod tests {
         let mut ids = Vec::new();
         for source in [multi_bytes.clone(), single_bytes.clone()] {
             let preview = core.inspect_torrent(TorrentSource::File(source)).await.unwrap();
-            let added = core.add_torrent(&preview, &[], None, root.join("downloads"), Uuid::nil(), None, true).await.unwrap();
+            let added = core.add_torrent(&preview, &[], None, crate::DownloadTarget { destination: root.join("downloads"), queue_id: Uuid::nil(), category_id: None }, true).await.unwrap();
             ids.push(added.id);
         }
         let (multi_id, single_id) = (ids[0], ids[1]);
@@ -1354,7 +1354,7 @@ mod tests {
             .unwrap();
         let preview = core.inspect_torrent(TorrentSource::File(created.as_bytes().unwrap().to_vec())).await.unwrap();
         let downloads = root.join("downloads");
-        let added = core.add_torrent(&preview, &[], None, downloads.clone(), Uuid::nil(), None, false).await.unwrap();
+        let added = core.add_torrent(&preview, &[], None, crate::DownloadTarget { destination: downloads.clone(), queue_id: Uuid::nil(), category_id: None }, false).await.unwrap();
         core.rename_download(added.id, "Renamed.bin").await.unwrap();
         core.resume_download(added.id).await.unwrap();
 
@@ -1416,7 +1416,7 @@ mod tests {
         let mut ids = Vec::new();
         for bytes in sources {
             let preview = core.inspect_torrent(TorrentSource::File(bytes)).await.unwrap();
-            let added = core.add_torrent(&preview, &[], None, root.join("downloads"), Uuid::nil(), None, true).await.unwrap();
+            let added = core.add_torrent(&preview, &[], None, crate::DownloadTarget { destination: root.join("downloads"), queue_id: Uuid::nil(), category_id: None }, true).await.unwrap();
             ids.push(added.id);
         }
 

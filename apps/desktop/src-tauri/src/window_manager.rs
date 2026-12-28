@@ -3,19 +3,13 @@
 //! Handles creation and management of windows for browser integration
 
 use tauri::{AppHandle, Emitter, Manager};
-use std::sync::Mutex;
-use std::collections::HashMap;
 
-/// Window manager for tracking windows
-pub struct WindowManager {
-    windows: Mutex<HashMap<String, String>>,
-}
+#[derive(Default)]
+pub struct WindowManager;
 
 impl WindowManager {
     pub fn new() -> Self {
-        Self {
-            windows: Mutex::new(HashMap::new()),
-        }
+        Self
     }
 
     /// Show the main window and trigger the add download dialog
@@ -49,20 +43,5 @@ impl WindowManager {
         }
 
         Err("No windows available".to_string())
-    }
-
-    /// Close a popup window by label
-    pub fn close_popup(&self, app_handle: &AppHandle, label: &str) -> Result<(), String> {
-        if let Some(window) = app_handle.get_webview_window(label) {
-            window.close().map_err(|e| e.to_string())?;
-            self.windows.lock().unwrap().remove(label);
-        }
-        Ok(())
-    }
-}
-
-impl Default for WindowManager {
-    fn default() -> Self {
-        Self::new()
     }
 }

@@ -70,17 +70,26 @@ pub async fn add_video(
         .await
 }
 
-#[tauri::command(rename_all = "snake_case")]
-pub async fn add_playlist(
-    app: AppHandle,
-    state: State<'_, AppState>,
+#[derive(serde::Deserialize)]
+pub struct AddPlaylistRequest {
     title: String,
     entries: Vec<PlaylistEntry>,
     quality: String,
     destination: String,
     queue_id: String,
     start_later: bool,
+}
+
+#[tauri::command(rename_all = "snake_case")]
+pub async fn add_playlist(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    request: AddPlaylistRequest,
 ) -> Result<Value, String> {
+    let AddPlaylistRequest {
+        title, entries, quality, destination, queue_id,
+        start_later,
+    } = request;
     let queue = Uuid::parse_str(&queue_id).map_err(|e| e.to_string())?;
     let Some(first) = entries.first() else { return Err("Select at least one video.".into()) };
     if let Some(pending) = waiting_for_tool(&app, &state, &first.page, Some(&quality)).await? {

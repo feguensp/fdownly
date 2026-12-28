@@ -143,7 +143,7 @@ export function VideoDialog() {
       const done = playlist
         ? await invokeWithTools(
             "add_playlist",
-            { title: playlist.title, entries: playlist.entries.filter((_, i) => selected.has(String(i))), quality, ...place },
+            { request: { title: playlist.title, entries: playlist.entries.filter((_, i) => selected.has(String(i))), quality, ...place } },
             installing,
             active
           )

@@ -103,7 +103,7 @@ impl TestCore {
     }
 
     async fn start(&self, url: String, quality: Option<usize>) -> Result<Download, FDownlyError> {
-        self.core.download_hls_stream(&url, self.target(), quality, Some("clip.ts".into()), None, None, Some(PAGE.into()), true).await
+        self.core.download_hls_stream(&url, self.target(), crate::StreamOptions { variant_index: quality, filename: Some("clip.ts".into()), referrer: Some(PAGE.into()), ..Default::default() }, true).await
     }
 
     fn saved_segments(&self, d: &Download) -> usize {
@@ -170,7 +170,7 @@ async fn quality_is_kept_until_a_later_start() {
     let (base, _) = site().await;
     let t = TestCore::new().await;
     let url = format!("{base}/master.m3u8");
-    let d = t.core.download_hls_stream(&url, t.target(), Some(1), Some("clip.ts".into()), None, None, None, false).await.unwrap();
+    let d = t.core.download_hls_stream(&url, t.target(), crate::StreamOptions { variant_index: Some(1), filename: Some("clip.ts".into()), ..Default::default() }, false).await.unwrap();
     t.core.resume_download(d.id).await.unwrap();
     assert!(t.finished(d.id).await == "L".repeat(SEGMENTS * SEGMENT_LEN));
 }

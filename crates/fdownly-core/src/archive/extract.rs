@@ -1077,7 +1077,7 @@ struct ZstdFrames<R: io::BufRead> {
 
 enum ZstdState<R: io::BufRead> {
     Between(R),
-    Frame(ruzstd::decoding::StreamingDecoder<R, ruzstd::decoding::FrameDecoder>),
+    Frame(Box<ruzstd::decoding::StreamingDecoder<R, ruzstd::decoding::FrameDecoder>>),
     Done,
 }
 
@@ -1103,7 +1103,7 @@ impl<R: io::BufRead> Read for ZstdFrames<R> {
                         return Ok(0);
                     }
                     match ruzstd::decoding::StreamingDecoder::new(inner) {
-                        Ok(dec) => self.state = ZstdState::Frame(dec),
+                        Ok(dec) => self.state = ZstdState::Frame(Box::new(dec)),
                         Err(e) => return Err(io::Error::new(io::ErrorKind::InvalidData, e.to_string())),
                     }
                 }
@@ -1504,7 +1504,7 @@ mod tests {
         let zip = tmp.0.join("bomb.zip");
         make_zip(&zip, &[("zeros", &vec![0u8; 2_000_000])], None);
         let limits = Limits { ratio_floor_bytes: 1_000, max_ratio: 10, ..Limits::default() };
-        let err = run(&tmp, ArchiveFormat::Zip, &[zip.clone()], None, ConflictPolicy::Rename, limits);
+        let err = run(&tmp, ArchiveFormat::Zip, std::slice::from_ref(&zip), None, ConflictPolicy::Rename, limits);
         assert!(matches!(err, Err(ExtractError::Limit(_))), "{err:?}");
         assert!(!tmp.0.join("out/zeros").exists());
 
@@ -1714,7 +1714,7 @@ mod tests {
             let tmp = TempDir::new();
             let path = tmp.0.join(name);
             fs::write(&path, compress(format, &data)).unwrap();
-            run(&tmp, format, &[path.clone()], None, ConflictPolicy::Rename, Limits::default())
+            run(&tmp, format, std::slice::from_ref(&path), None, ConflictPolicy::Rename, Limits::default())
                 .unwrap_or_else(|e| panic!("{name}: {e}"));
             assert_eq!(fs::read(tmp.0.join("out/disk.img")).unwrap(), data, "{name}");
 

@@ -158,7 +158,7 @@
 
 - Renamed DLMan to FDownly and refreshed the desktop, Microsoft Store, extension and website icons.
 - Use the new fdownly CLI command and fdownly:// links. Existing dlman:// links still work.
-- Moved release checks and issue links to [feguino/fdownly](https://github.com/feguino/fdownly).
+- Moved release checks and issue links to [FDownly?s GitHub repository](https://github.com/feguensp/fdownly).
 - Updated the desktop app and browser extension from React 18 to React 19.1.5 to match the website.
 - Redesigned in-page toasts in the extension and notifications in the desktop app to match the new look. Toasts are white cards (dark on dark systems) with an icon tile for each kind and a close button. In-page toasts also show a timer bar that pauses on hover, and errors stay for 6 seconds.
 - The Detailed view's Name column shows only the file name. When the inspector takes space, the Name column narrows before the table scrolls sideways.

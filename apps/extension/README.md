@@ -6,12 +6,12 @@ Modern browser extension for FDownly — capture downloads directly from your br
 
 FDownly 1.15.0 includes the browser extension. Choose your browser at the first start, or later in **Settings → Browser Integration**, and follow the steps. It pairs by itself. See the [setup guide](../../docs/EXTENSION.md).
 
-For a separate ZIP, choose your browser on [GitHub Releases](https://github.com/feguino/fdownly/releases/latest):
+For a separate ZIP, choose your browser on [GitHub Releases](https://github.com/feguensp/fdownly/releases/latest):
 
 | Browser | Download |
 |---------|----------|
-| ![Chrome](https://img.shields.io/badge/Chrome-4285F4?logo=googlechrome&logoColor=white) | [Download for Chrome](https://github.com/feguino/fdownly/releases/latest) |
-| ![Firefox](https://img.shields.io/badge/Firefox-FF7139?logo=firefox&logoColor=white) | [Download for Firefox 109+](https://github.com/feguino/fdownly/releases/latest) |
+| ![Chrome](https://img.shields.io/badge/Chrome-4285F4?logo=googlechrome&logoColor=white) | [Download for Chrome](https://github.com/feguensp/fdownly/releases/latest) |
+| ![Firefox](https://img.shields.io/badge/Firefox-FF7139?logo=firefox&logoColor=white) | [Download for Firefox 109+](https://github.com/feguensp/fdownly/releases/latest) |
 | ![Edge](https://img.shields.io/badge/Edge-0078D7?logo=microsoftedge&logoColor=white) | Use Chrome version |
 | ![Brave](https://img.shields.io/badge/Brave-FB542B?logo=brave&logoColor=white) | Use Chrome version |
 
@@ -133,7 +133,7 @@ pnpm --filter @fdownly/extension build:firefox  # Firefox
 
 ```bash
 # Clone the repository
-git clone https://github.com/feguino/fdownly.git
+git clone https://github.com/feguensp/fdownly.git
 cd fdownly
 
 # Install dependencies

@@ -16,14 +16,14 @@ pub enum PowerAction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Os {
     Windows,
-    MacOs,
+    Mac,
     Linux,
 }
 
 const CURRENT_OS: Os = if cfg!(target_os = "windows") {
     Os::Windows
 } else if cfg!(target_os = "macos") {
-    Os::MacOs
+    Os::Mac
 } else {
     Os::Linux
 };
@@ -36,10 +36,10 @@ fn power_command(action: PowerAction, os: Os) -> Option<(&'static str, &'static 
         (Os::Windows, PowerAction::Shutdown) => Some(("shutdown", &["/s", "/t", "0"])),
         (Os::Windows, PowerAction::Hibernate) => Some(("shutdown", &["/h"])),
         (Os::Windows, PowerAction::Sleep) => None,
-        (Os::MacOs, PowerAction::Shutdown) => Some(("osascript", &["-e", "tell application \"System Events\" to shut down"])),
-        (Os::MacOs, PowerAction::Sleep) => Some(("pmset", &["sleepnow"])),
+        (Os::Mac, PowerAction::Shutdown) => Some(("osascript", &["-e", "tell application \"System Events\" to shut down"])),
+        (Os::Mac, PowerAction::Sleep) => Some(("pmset", &["sleepnow"])),
         // macOS hibernates on its own from sleep; there is no command for it.
-        (Os::MacOs, PowerAction::Hibernate) => None,
+        (Os::Mac, PowerAction::Hibernate) => None,
         (Os::Linux, PowerAction::Shutdown) => Some(("systemctl", &["poweroff"])),
         (Os::Linux, PowerAction::Sleep) => Some(("systemctl", &["suspend"])),
         (Os::Linux, PowerAction::Hibernate) => Some(("systemctl", &["hibernate"])),
@@ -129,8 +129,8 @@ mod tests {
         assert_eq!(power_command(PowerAction::Sleep, Os::Linux), Some(("systemctl", &["suspend"][..])));
         assert_eq!(power_command(PowerAction::Hibernate, Os::Linux), Some(("systemctl", &["hibernate"][..])));
         assert_eq!(power_command(PowerAction::Shutdown, Os::Linux), Some(("systemctl", &["poweroff"][..])));
-        assert_eq!(power_command(PowerAction::Sleep, Os::MacOs), Some(("pmset", &["sleepnow"][..])));
-        assert_eq!(power_command(PowerAction::Hibernate, Os::MacOs), None);
+        assert_eq!(power_command(PowerAction::Sleep, Os::Mac), Some(("pmset", &["sleepnow"][..])));
+        assert_eq!(power_command(PowerAction::Hibernate, Os::Mac), None);
     }
 
     #[test]

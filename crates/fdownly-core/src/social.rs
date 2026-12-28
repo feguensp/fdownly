@@ -111,7 +111,7 @@ impl SocialVideo {
                 let limit: u64 = quality.parse().ok()?;
                 videos()
                     .find(|f| f.height().is_some_and(|h| h <= limit))
-                    .or_else(|| videos().last())
+                    .or_else(|| videos().next_back())
                     .or_else(|| audio().next())
             }
         })
@@ -333,7 +333,7 @@ pub async fn resolve(page: &str, route: &Route) -> Result<SocialVideo, FDownlyEr
     v.formats.retain(|f| {
         // Subtitles were checked as they were read.
         f.is_subtitle()
-            || media_ok(site, &f.video_url) && f.audio_url.as_deref().map_or(true, |a| media_ok(site, a))
+            || media_ok(site, &f.video_url) && f.audio_url.as_deref().is_none_or(|a| media_ok(site, a))
     });
     if v.formats.iter().all(SocialFormat::is_subtitle) {
         return Err(FDownlyError::Unknown(
@@ -376,7 +376,8 @@ pub fn youtube_id(url: &url::Url) -> Option<String> {
 }
 
 /// (clientName, clientVersion, user agent, X-YouTube-Client-Name, extra client fields)
-const YT_CLIENTS: &[(&str, &str, &str, &str, &[(&str, &str)])] = &[
+type YoutubeClient<'a> = (&'a str, &'a str, &'a str, &'a str, &'a [(&'a str, &'a str)]);
+const YT_CLIENTS: &[YoutubeClient<'_>] = &[
     (
         "ANDROID",
         "20.10.38",
@@ -513,7 +514,7 @@ fn tiktok_from_ytdlp(j: &Value) -> Option<SocialVideo> {
             f["protocol"] == "https"
                 && f["vcodec"]
                     .as_str()
-                    .map_or(false, |c| c.starts_with("h264"))
+                    .is_some_and(|c| c.starts_with("h264"))
                 && f["acodec"] != "none"
         })
         .collect();
@@ -1134,7 +1135,7 @@ pub async fn fetch_ranged(
         }
         file.write_all(&body).await.map_err(|e| e.to_string())?;
         at += body.len() as u64;
-        if total.map_or(true, |t| at >= t) {
+        if total.is_none_or(|t| at >= t) {
             break;
         }
     }
@@ -1481,7 +1482,7 @@ mod tests {
         assert_eq!(v.formats[3].ext, "mp3");
         for f in &v.formats {
             assert_eq!(f.needs_ffmpeg(), id_needs_ffmpeg(&f.id), "{}", f.id);
-            assert!(f.convert.as_deref().map_or(true, |c| convert_args(c).is_some()));
+            assert!(f.convert.as_deref().is_none_or(|c| convert_args(c).is_some()));
         }
         assert_eq!(
             v.formats[1].audio_url.as_deref(),

@@ -9,11 +9,11 @@ export const siteConfig = {
     "Free and open-source download manager built with Rust. Multi-segment parallel downloads, crash-safe SQLite persistence, cross-platform. The modern alternative to IDM.",
   url: "https://fdownly.feguens.com",
   github: {
-    repo: "feguino/fdownly",
-    url: "https://github.com/feguino/fdownly",
-    releases: "https://github.com/feguino/fdownly/releases/latest",
-    issues: "https://github.com/feguino/fdownly/issues",
-    stars: "https://github.com/feguino/fdownly/stargazers",
+    repo: "feguensp/fdownly",
+    url: "https://github.com/feguensp/fdownly",
+    releases: "https://github.com/feguensp/fdownly/releases/latest",
+    issues: "https://github.com/feguensp/fdownly/issues",
+    stars: "https://github.com/feguensp/fdownly/stargazers",
   },
   support: {
     kofi: "https://ko-fi.com/feguens",

@@ -154,7 +154,7 @@ export function ExtensionDocsPage({ locale }: { locale: Locale }) {
       <h3>{tx("Firefox 109 or later")}</h3>
       <p>{rich("Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select `firefox-mv2/manifest.json`. Firefox removes temporary extensions on restart.")}</p>
       <h3>{tx("Manual Setup")}</h3>
-      <p>{rich("For a separate install, extract the matching ZIP from [GitHub Releases](https://github.com/feguino/fdownly/releases) and load it as described above. If the extension shows PAIR, choose **Pair automatically** in the extension options. If that fails, choose **Pair browser** in Browser Integration and enter the code in the extension options. Use a fresh code for each browser.")}</p>
+      <p>{rich("For a separate install, extract the matching ZIP from [GitHub Releases](https://github.com/feguensp/fdownly/releases) and load it as described above. If the extension shows PAIR, choose **Pair automatically** in the extension options. If that fails, choose **Pair browser** in Browser Integration and enter the code in the extension options. Use a fresh code for each browser.")}</p>
       <h3>{tx("PDFs and Expired Links")}</h3>
       <p>{tx("In 1.13.0, PDF viewer saves, including those from Adobe Acrobat, stay in the browser when the viewer cannot provide a direct file link.")}</p>
       <p>{tx("If a signed HTTPS link expires, refresh the original page and leave its tab active. Right-click the failed download in FDownly to renew the link. The extension needs a single matching link on a page with the same origin.")}</p>

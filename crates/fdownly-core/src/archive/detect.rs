@@ -311,7 +311,7 @@ pub fn group_sets(candidates: Vec<Candidate>) -> Vec<ArchiveSet> {
                 download_id: c.download_id,
                 download_status: c.download_status,
                 ready: c.on_disk
-                    && c.download_status.map_or(true, |s| s == DownloadStatus::Completed),
+                    && c.download_status.is_none_or(|s| s == DownloadStatus::Completed),
             })
             .collect();
         parts.sort_by_key(|p| p.index);

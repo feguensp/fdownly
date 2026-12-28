@@ -30,9 +30,7 @@ impl QueueManager {
         }
         
         // Ensure default queue exists
-        if !queue_map.contains_key(&Uuid::nil()) {
-            queue_map.insert(Uuid::nil(), Queue::default_queue());
-        }
+        queue_map.entry(Uuid::nil()).or_insert_with(Queue::default_queue);
         
         Self {
             queues: Arc::new(RwLock::new(queue_map)),

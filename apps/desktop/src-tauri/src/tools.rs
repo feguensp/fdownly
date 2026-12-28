@@ -255,10 +255,9 @@ pub fn start(app: &AppHandle) {
                 };
                 if status.source == "managed"
                     && due(t, now().saturating_sub(last_check(&app, t, &status).at))
+                    && launch(&app, t, "check").is_ok()
                 {
-                    if launch(&app, t, "check").is_ok() {
-                        attempted[i] = now()
-                    }
+                    attempted[i] = now();
                 }
             }
         }

@@ -114,8 +114,7 @@ impl HlsHandler {
         while i < lines.len() {
             let line = lines[i].trim();
 
-            if line.starts_with("#EXT-X-STREAM-INF:") {
-                let attrs = &line["#EXT-X-STREAM-INF:".len()..];
+            if let Some(attrs) = line.strip_prefix("#EXT-X-STREAM-INF:") {
                 let bandwidth = Self::parse_attribute(attrs, "BANDWIDTH")
                     .and_then(|v| v.parse::<u64>().ok());
                 let (width, height) = Self::parse_resolution(attrs);
@@ -155,7 +154,7 @@ impl HlsHandler {
         }
 
         // Sort by bandwidth descending (best quality first)
-        variants.sort_by(|a, b| b.bandwidth.unwrap_or(0).cmp(&a.bandwidth.unwrap_or(0)));
+        variants.sort_by_key(|v| std::cmp::Reverse(v.bandwidth.unwrap_or(0)));
         variants
     }
 

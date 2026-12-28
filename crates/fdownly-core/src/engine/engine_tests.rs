@@ -59,13 +59,15 @@ impl Harness {
     pub async fn run(&mut self, segments: u32, max_retries: u32) -> Result<(), String> {
         let mut task = DownloadTask::new_with_credentials(
             self.download.clone(),
-            self.dir.join("temp"),
-            reqwest::Client::new(),
-            RateLimiter::unlimited(),
-            self.db.clone(),
-            self.events.clone(),
-            Arc::new(AtomicBool::new(false)),
-            Arc::new(AtomicBool::new(false)),
+            super::TransferContext {
+                temp_dir: self.dir.join("temp"),
+                client: reqwest::Client::new().into(),
+                rate_limiter: RateLimiter::unlimited(),
+                db: self.db.clone(),
+                event_tx: self.events.clone(),
+                paused: Arc::new(AtomicBool::new(false)),
+                cancelled: Arc::new(AtomicBool::new(false)),
+            },
             segments,
             max_retries,
             0,

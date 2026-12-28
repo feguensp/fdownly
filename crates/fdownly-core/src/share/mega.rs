@@ -123,7 +123,7 @@ pub struct MegaLink {
     handle: String,
     key: [u8; 16],
     checksum: [u8; 8],
-    cipher: Cipher,
+    cipher: Box<Cipher>,
 }
 
 impl MegaLink {
@@ -167,12 +167,12 @@ impl MegaLink {
             handle,
             key,
             checksum: raw[24..].try_into().unwrap(),
-            cipher: Cipher { aes: Aes128::new(&key.into()), nonce: raw[16..24].try_into().unwrap() },
+            cipher: Box::new(Cipher { aes: Aes128::new(&key.into()), nonce: raw[16..24].try_into().unwrap() }),
         })
     }
 
     pub fn cipher(&self) -> Cipher {
-        self.cipher.clone()
+        (*self.cipher).clone()
     }
 
     pub fn handle(&self) -> &str {
@@ -250,8 +250,8 @@ impl MegaLink {
         let Ok(mut data) = URL_SAFE_NO_PAD.decode(attributes.trim_end_matches('=')) else { return Ok(None) };
         let aes = Aes128::new(&self.key.into());
         let mut previous: Block = [0; 16];
-        for block in data.chunks_exact_mut(16) {
-            let encrypted: Block = (&*block).try_into().unwrap();
+        for block in data.as_chunks_mut::<16>().0 {
+            let encrypted = *block;
             aes.decrypt_block(GenericArray::from_mut_slice(block));
             block.iter_mut().zip(previous).for_each(|(a, b)| *a ^= b);
             previous = encrypted;
@@ -290,7 +290,7 @@ pub(crate) fn encrypt_for_test(name: &str, plain: &[u8]) -> (String, String, Vec
     let mut attributes = format!("MEGA{}", serde_json::json!({ "n": name })).into_bytes();
     attributes.resize(attributes.len().next_multiple_of(16), 0);
     let mut previous: Block = [0; 16];
-    for block in attributes.chunks_exact_mut(16) {
+    for block in attributes.as_chunks_mut::<16>().0 {
         xor(&mut previous, block);
         aes.encrypt_block(GenericArray::from_mut_slice(&mut previous));
         block.copy_from_slice(&previous);

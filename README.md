@@ -6,22 +6,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/feguino/fdownly/releases">
-    <img src="https://img.shields.io/github/v/release/feguino/fdownly?style=flat-square" alt="Release">
+  <a href="https://github.com/feguensp/fdownly/releases">
+    <img src="https://img.shields.io/github/v/release/feguensp/fdownly?style=flat-square" alt="Release">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT">
   </a>
-  <a href="https://github.com/feguino/fdownly/stargazers">
-    <img src="https://img.shields.io/github/stars/feguino/fdownly?style=flat-square" alt="Stars">
+  <a href="https://github.com/feguensp/fdownly/stargazers">
+    <img src="https://img.shields.io/github/stars/feguensp/fdownly?style=flat-square" alt="Stars">
   </a>
-  <a href="https://github.com/feguino/fdownly/issues">
-    <img src="https://img.shields.io/github/issues/feguino/fdownly?style=flat-square" alt="Issues">
+  <a href="https://github.com/feguensp/fdownly/issues">
+    <img src="https://img.shields.io/github/issues/feguensp/fdownly?style=flat-square" alt="Issues">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/feguino/fdownly/releases"><strong>📥 Download</strong></a> •
+  <a href="https://github.com/feguensp/fdownly/releases"><strong>📥 Download</strong></a> •
   <a href="docs/INSTALL.md"><strong>📖 Install Guide</strong></a> •
   <a href="CHANGELOG.md"><strong>📋 Changelog</strong></a> •
   <a href="CONTRIBUTING.md"><strong>🤝 Contributing</strong></a>
@@ -127,7 +127,7 @@ English, Spanish, French, Russian, Persian (فارسی), Simplified Chinese (简
 
 New installs save files in Downloads by default. In List view, click a row to select it. Click the arrow on the right to show or hide details.
 
-Choose your platform on the [Releases page](https://github.com/feguino/fdownly/releases).
+Choose your platform on the [Releases page](https://github.com/feguensp/fdownly/releases).
 
 | Platform | Files |
 |----------|-------|
@@ -144,7 +144,7 @@ Installation steps are in the [Install Guide](docs/INSTALL.md).
 You need [Node.js](https://nodejs.org/) 24, [pnpm](https://pnpm.io/) 9+, [Rust](https://rustup.rs/) 1.95+ and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
 
 ```bash
-git clone https://github.com/feguino/fdownly.git
+git clone https://github.com/feguensp/fdownly.git
 cd fdownly
 pnpm install
 
@@ -253,5 +253,5 @@ You can support development of this fork on [Ko-fi](https://ko-fi.com/feguens). 
 </p>
 
 <p align="center">
-  <sub>Built with ❤️ by the FDownly team and <a href="https://github.com/feguino/fdownly/graphs/contributors">contributors</a></sub>
+  <sub>Built with ❤️ by the FDownly team and <a href="https://github.com/feguensp/fdownly/graphs/contributors">contributors</a></sub>
 </p>

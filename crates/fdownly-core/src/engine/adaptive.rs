@@ -70,7 +70,7 @@ impl Controller {
                     self.caps = None;
                     self.stable = 0;
                     self.baseline = speed;
-                } else if self.stable % 2 == 0 {
+                } else if self.stable.is_multiple_of(2) {
                     self.caps = Some((rate + rate / 4, count + 1));
                 }
             } else {

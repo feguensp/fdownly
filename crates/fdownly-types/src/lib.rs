@@ -1460,10 +1460,8 @@ impl SiteCredential {
         let url_scheme = parsed.scheme().to_lowercase();
         
         // Check protocol match
-        if self.protocol != "any" {
-            if self.protocol.to_lowercase() != url_scheme {
-                return false;
-            }
+        if self.protocol != "any" && self.protocol.to_lowercase() != url_scheme {
+            return false;
         }
         
         site_matches(&self.domain, url)

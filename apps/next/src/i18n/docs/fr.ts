@@ -73,8 +73,8 @@ export const fr: Record<DocsText, string> = {
     "FDownly est un gestionnaire de téléchargements libre et gratuit écrit en Rust. Ce guide présente l’installation et l’utilisation de base.",
   "Install the Desktop App":
     "Installer l’app de bureau",
-  "Download the latest release for your operating system from the [download page](/download) or [GitHub Releases](https://github.com/feguino/fdownly/releases/latest).":
-    "Téléchargez la dernière version pour votre système d’exploitation depuis la [page de téléchargement](/download) ou depuis [GitHub Releases](https://github.com/feguino/fdownly/releases/latest).",
+  "Download the latest release for your operating system from the [download page](/download) or [GitHub Releases](https://github.com/feguensp/fdownly/releases/latest).":
+    "Téléchargez la dernière version pour votre système d’exploitation depuis la [page de téléchargement](/download) ou depuis [GitHub Releases](https://github.com/feguensp/fdownly/releases/latest).",
   "Installation":
     "Installation",
   "New installs save files in Downloads by default. In List view, click a row to select it. Click the arrow on the right to show or hide details.":
@@ -237,8 +237,8 @@ export const fr: Record<DocsText, string> = {
     "Ouvrez `about:debugging#/runtime/this-firefox`, choisissez **Charger un module complémentaire temporaire** (Load Temporary Add-on) et sélectionnez `firefox-mv2/manifest.json`. Firefox retire les extensions temporaires au redémarrage.",
   "Manual Setup":
     "Configuration manuelle",
-  "For a separate install, extract the matching ZIP from [GitHub Releases](https://github.com/feguino/fdownly/releases) and load it as described above. If the extension shows PAIR, choose **Pair automatically** in the extension options. If that fails, choose **Pair browser** in Browser Integration and enter the code in the extension options. Use a fresh code for each browser.":
-    "Pour une installation séparée, extrayez le ZIP correspondant depuis [GitHub Releases](https://github.com/feguino/fdownly/releases) et chargez-le comme indiqué ci-dessus. Si l’extension affiche PAIR, choisissez **Appairer automatiquement** dans les options de l’extension. Si cela échoue, choisissez **Appairer un navigateur** dans Intégration au navigateur et saisissez le code dans les options de l’extension. Utilisez un nouveau code pour chaque navigateur.",
+  "For a separate install, extract the matching ZIP from [GitHub Releases](https://github.com/feguensp/fdownly/releases) and load it as described above. If the extension shows PAIR, choose **Pair automatically** in the extension options. If that fails, choose **Pair browser** in Browser Integration and enter the code in the extension options. Use a fresh code for each browser.":
+    "Pour une installation séparée, extrayez le ZIP correspondant depuis [GitHub Releases](https://github.com/feguensp/fdownly/releases) et chargez-le comme indiqué ci-dessus. Si l’extension affiche PAIR, choisissez **Appairer automatiquement** dans les options de l’extension. Si cela échoue, choisissez **Appairer un navigateur** dans Intégration au navigateur et saisissez le code dans les options de l’extension. Utilisez un nouveau code pour chaque navigateur.",
   "PDFs and Expired Links":
     "PDF et liens expirés",
   "In 1.13.0, PDF viewer saves, including those from Adobe Acrobat, stay in the browser when the viewer cannot provide a direct file link.":

@@ -71,8 +71,8 @@ export const es = {
     "FDownly es un gestor de descargas gratuito y de código abierto hecho con Rust. Esta guía explica la instalación y el uso básico.",
   "Install the Desktop App":
     "Instala la app de escritorio",
-  "Download the latest release for your operating system from the [download page](/download) or [GitHub Releases](https://github.com/feguino/fdownly/releases/latest).":
-    "Descarga la última versión para tu sistema operativo desde la [página de descarga](/download) o desde [GitHub Releases](https://github.com/feguino/fdownly/releases/latest).",
+  "Download the latest release for your operating system from the [download page](/download) or [GitHub Releases](https://github.com/feguensp/fdownly/releases/latest).":
+    "Descarga la última versión para tu sistema operativo desde la [página de descarga](/download) o desde [GitHub Releases](https://github.com/feguensp/fdownly/releases/latest).",
   "Installation":
     "Instalación",
   "New installs save files in Downloads by default. In List view, click a row to select it. Click the arrow on the right to show or hide details.":
@@ -235,8 +235,8 @@ export const es = {
     "Abre `about:debugging#/runtime/this-firefox`, elige **Cargar complemento temporal** (Load Temporary Add-on) y selecciona `firefox-mv2/manifest.json`. Firefox quita las extensiones temporales al reiniciarse.",
   "Manual Setup":
     "Configuración manual",
-  "For a separate install, extract the matching ZIP from [GitHub Releases](https://github.com/feguino/fdownly/releases) and load it as described above. If the extension shows PAIR, choose **Pair automatically** in the extension options. If that fails, choose **Pair browser** in Browser Integration and enter the code in the extension options. Use a fresh code for each browser.":
-    "Para instalarla por separado, extrae el ZIP correspondiente de [GitHub Releases](https://github.com/feguino/fdownly/releases) y cárgalo como se indica arriba. Si la extensión muestra PAIR, elige **Vincular automáticamente** en las opciones de la extensión. Si no funciona, elige **Vincular navegador** en Integración con el navegador e introduce el código en las opciones de la extensión. Usa un código nuevo para cada navegador.",
+  "For a separate install, extract the matching ZIP from [GitHub Releases](https://github.com/feguensp/fdownly/releases) and load it as described above. If the extension shows PAIR, choose **Pair automatically** in the extension options. If that fails, choose **Pair browser** in Browser Integration and enter the code in the extension options. Use a fresh code for each browser.":
+    "Para instalarla por separado, extrae el ZIP correspondiente de [GitHub Releases](https://github.com/feguensp/fdownly/releases) y cárgalo como se indica arriba. Si la extensión muestra PAIR, elige **Vincular automáticamente** en las opciones de la extensión. Si no funciona, elige **Vincular navegador** en Integración con el navegador e introduce el código en las opciones de la extensión. Usa un código nuevo para cada navegador.",
   "PDFs and Expired Links":
     "PDF y enlaces caducados",
   "In 1.13.0, PDF viewer saves, including those from Adobe Acrobat, stay in the browser when the viewer cannot provide a direct file link.":

@@ -89,7 +89,7 @@ pub fn file_links(text: &str) -> Vec<String> {
     }
     let mut out: Vec<String> = Vec::new();
     for word in text.split(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>')) {
-        let candidate = word.trim_end_matches(|c: char| matches!(c, ')' | ',' | '.' | ';' | ':' | '!' | '?' | ']'));
+        let candidate = word.trim_end_matches([')', ',', '.', ';', ':', '!', '?', ']']);
         let lower = candidate.to_ascii_lowercase();
         if !(lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("ftp://")) {
             continue;

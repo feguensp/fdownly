@@ -116,13 +116,15 @@ export function AddTorrentDialog() {
       setAdding(true);
       try {
         await invoke('add_torrent', {
-          preview,
-          selected: [...selected],
-          magnet: request?.magnet ?? null,
-          destination,
-          queue_id: queueId,
-          category_id: null,
-          start_later: startLater,
+          request: {
+            preview,
+            selected: [...selected],
+            magnet: request?.magnet ?? null,
+            destination,
+            queue_id: queueId,
+            category_id: null,
+            start_later: startLater,
+          },
         });
         setFilter('all');
         toast.success(startLater ? t('toasts.downloadAddedToQueue') : t('toasts.downloadStarting'));

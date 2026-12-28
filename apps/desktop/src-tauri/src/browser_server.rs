@@ -17,6 +17,7 @@
 //! - everything except `/ping` and `/pair` needs the pairing token
 //!   (`Authorization: Bearer`, or the `dlman.token.*` WebSocket subprotocol,
 //!   because browsers cannot set headers on a WebSocket).
+//!
 //! Responses never include cookies, full URLs or local paths.
 
 use crate::integration::{IntegrationMonitor, WsClient, EXTENSION_VERSION_HEADER, PROTOCOL_HEADER};
@@ -42,7 +43,7 @@ use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager};
-use tokio::sync::{broadcast, mpsc, RwLock};
+use tokio::sync::{mpsc, RwLock};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use uuid::Uuid;
 
@@ -413,7 +414,6 @@ pub struct BrowserServer {
     pairing: Arc<Pairing>,
     monitor: Arc<IntegrationMonitor>,
     port: u16,
-    shutdown_tx: Option<broadcast::Sender<()>>,
 }
 
 impl BrowserServer {
@@ -424,14 +424,10 @@ impl BrowserServer {
             pairing,
             monitor,
             port,
-            shutdown_tx: None,
         }
     }
 
     pub async fn start(&mut self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-        let (shutdown_tx, _) = broadcast::channel::<()>(1);
-        self.shutdown_tx = Some(shutdown_tx.clone());
-
         let shared_state = Arc::new(RwLock::new(ServerState {
             core: self.core.clone(),
             app_handle: self.app_handle.clone(),
@@ -479,20 +475,8 @@ impl BrowserServer {
         })?;
         self.monitor.listening(self.port);
 
-        let mut shutdown_rx = shutdown_tx.subscribe();
-        axum::serve(listener, app)
-            .with_graceful_shutdown(async move {
-                let _ = shutdown_rx.recv().await;
-            })
-            .await?;
-
+        axum::serve(listener, app).await?;
         Ok(())
-    }
-
-    pub fn stop(&self) {
-        if let Some(tx) = &self.shutdown_tx {
-            let _ = tx.send(());
-        }
     }
 }
 
@@ -946,7 +930,7 @@ async fn handle_ws_connection(socket: WebSocket, state: SharedState, token: Stri
     // Task 1: Drain mpsc → WebSocket sender
     let send_task = tokio::spawn(async move {
         while let Some(msg) = rx.recv().await {
-            if ws_sender.send(Message::Text(msg.into())).await.is_err() {
+            if ws_sender.send(Message::Text(msg)).await.is_err() {
                 break;
             }
         }

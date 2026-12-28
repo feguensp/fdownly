@@ -125,7 +125,7 @@ async function addImported(items: Partial<Download>[]): Promise<void> {
     const queue = queue_id && queues.has(queue_id) ? queue_id : DEFAULT_QUEUE_ID;
     try {
       // eslint-disable-next-line no-await-in-loop
-      await invoke("add_download", { url, destination, queue_id: queue, start_later: true });
+      await invoke("add_download", { request: { url, destination, queue_id: queue, start_later: true } });
       added++;
     } catch (err) {
       console.error("Failed to import download:", err);

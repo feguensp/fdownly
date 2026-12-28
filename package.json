@@ -8,7 +8,7 @@
   "author": "FDownly Contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/feguino/fdownly.git"
+    "url": "https://github.com/feguensp/fdownly.git"
   },
   "scripts": {
     "dev": "pnpm --filter @fdownly/desktop tauri dev",

@@ -33,4 +33,4 @@ These terms may be updated with new versions of FDownly. The date above shows wh
 
 ## Contact
 
-Questions about these terms can be raised as an issue in the project's [GitHub repository](https://github.com/feguino/fdownly/issues).
+Questions about these terms can be raised as an issue in the project's [GitHub repository](https://github.com/feguensp/fdownly/issues).

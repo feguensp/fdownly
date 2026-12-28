@@ -68,61 +68,25 @@ impl SegmentWorker {
         download_id: Uuid,
         segment: Segment,
         url: String,
-        temp_dir: PathBuf,
-        client: impl Into<SiteClient>,
-        rate_limiter: RateLimiter,
-        db: DownloadDatabase,
-        event_tx: broadcast::Sender<CoreEvent>,
-        paused: Arc<AtomicBool>,
-        cancelled: Arc<AtomicBool>,
+        context: super::TransferContext,
         downloaded_bytes: Arc<AtomicU64>,
     ) -> Self {
-        let temp_file_path = temp_dir.join(format!(
-            "{}_segment_{}.part",
-            download_id, segment.index
-        ));
-        
-        Self {
-            download_id,
-            segment,
-            url,
-            temp_file_path,
-            client: client.into(),
-            rate_limiter,
-            global_rate_limiter: RateLimiter::unlimited(),
-            db,
-            event_tx,
-            paused,
-            cancelled,
-            downloaded_bytes,
-            credentials: None,
-            cookies: None,
-            referrer: None,
-            if_range: None,
-            expected_total: None,
-            limiter: None,
-            source_bytes: None,
-            temporary: false,
-            cipher: None,
-        }
+        Self::new_with_credentials(
+            download_id, segment, url, context, downloaded_bytes, None, None,
+        )
     }
-    
+
     /// Create a new segment worker with credentials and cookies
     pub fn new_with_credentials(
         download_id: Uuid,
         segment: Segment,
         url: String,
-        temp_dir: PathBuf,
-        client: impl Into<SiteClient>,
-        rate_limiter: RateLimiter,
-        db: DownloadDatabase,
-        event_tx: broadcast::Sender<CoreEvent>,
-        paused: Arc<AtomicBool>,
-        cancelled: Arc<AtomicBool>,
+        context: super::TransferContext,
         downloaded_bytes: Arc<AtomicU64>,
         credentials: Option<(String, String)>,
         cookies: Option<String>,
     ) -> Self {
+        let super::TransferContext { temp_dir, client, rate_limiter, db, event_tx, paused, cancelled } = context;
         let temp_file_path = temp_dir.join(format!(
             "{}_segment_{}.part",
             download_id, segment.index
@@ -133,7 +97,7 @@ impl SegmentWorker {
             segment,
             url,
             temp_file_path,
-            client: client.into(),
+            client,
             rate_limiter,
             global_rate_limiter: RateLimiter::unlimited(),
             db,
@@ -407,7 +371,7 @@ impl SegmentWorker {
             // Try Content-Range first (for 206 responses): "bytes 0-X/12345"
             if let Some(content_range) = response.headers().get(reqwest::header::CONTENT_RANGE) {
                 if let Ok(range_str) = content_range.to_str() {
-                    if let Some(total) = range_str.split('/').last() {
+                    if let Some(total) = range_str.split('/').next_back() {
                         if total != "*" {
                             if let Ok(total_size) = total.parse::<u64>() {
                                 info!("Got total size from Content-Range: {} bytes", total_size);
@@ -575,7 +539,7 @@ impl SegmentWorker {
 async fn open_part(path: &std::path::Path) -> std::io::Result<tokio::fs::File> {
     let mut attempt = 0;
     loop {
-        match OpenOptions::new().create(true).write(true).read(true).open(path).await {
+        match OpenOptions::new().create(true).truncate(false).write(true).read(true).open(path).await {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound && attempt < 5 => {
                 attempt += 1;
                 if let Some(dir) = path.parent() {

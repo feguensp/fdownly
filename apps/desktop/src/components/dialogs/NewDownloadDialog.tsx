@@ -523,17 +523,19 @@ export function NewDownloadDialog() {
         if (mediaMeta && (mediaMeta.protocol === 'hls' || mediaMeta.protocol === 'dash')) {
           // HLS/DASH streaming — call the dedicated media download command
           await invoke<DownloadType>('start_media_download', {
-            master_url: mediaMeta.master_url,
-            protocol: mediaMeta.protocol,
-            destination,
-            queue_id: queueId,
-            category_id: categoryId || null,
-            variant_index: mediaMeta.variant_index ?? null,
-            filename: filenameToUse || null,
-            page_title: mediaMeta.page_title || null,
-            cookies: session?.cookies || null,
-            referrer: mediaMeta.referrer || (url !== mediaMeta.master_url ? url : null),
-            start_later: startLater,
+            request: {
+              master_url: mediaMeta.master_url,
+              protocol: mediaMeta.protocol,
+              destination,
+              queue_id: queueId,
+              category_id: categoryId || null,
+              variant_index: mediaMeta.variant_index ?? null,
+              filename: filenameToUse || null,
+              page_title: mediaMeta.page_title || null,
+              cookies: session?.cookies || null,
+              referrer: mediaMeta.referrer || (url !== mediaMeta.master_url ? url : null),
+              start_later: startLater,
+            },
           });
         } else {
           // Regular download — standard flow
@@ -544,16 +546,18 @@ export function NewDownloadDialog() {
           } : undefined;
 
           await invoke<DownloadType>('add_download', {
-            url,
-            destination,
-            queue_id: queueId,
-            category_id: categoryId || undefined,
-            probed_info: probedInfo,
-            start_later: startLater,
-            cookies: session?.cookies || undefined,
-            referrer: session?.referrer || undefined,
-            checksum: checksum?.ok ? `${checksum.algorithm}:${checksum.hex}` : undefined,
-            mirrors: mirrorUrls.length > 0 ? mirrorUrls : undefined,
+            request: {
+              url,
+              destination,
+              queue_id: queueId,
+              category_id: categoryId || undefined,
+              probed_info: probedInfo,
+              start_later: startLater,
+              cookies: session?.cookies || undefined,
+              referrer: session?.referrer || undefined,
+              checksum: checksum?.ok ? `${checksum.algorithm}:${checksum.hex}` : undefined,
+              mirrors: mirrorUrls.length > 0 ? mirrorUrls : undefined,
+            },
           });
         }
         

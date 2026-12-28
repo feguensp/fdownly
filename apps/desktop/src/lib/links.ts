@@ -1,5 +1,5 @@
 /** Where the app's help, issue and release links go. */
-export const GITHUB_REPO = "feguino/fdownly";
+export const GITHUB_REPO = "feguensp/fdownly";
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 export const DOCS_URL = `${REPO_URL}/tree/main/docs`;
 export const HELP_URL = `${REPO_URL}#readme`;
