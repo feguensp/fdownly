@@ -1,25 +1,6 @@
 # Changelog
 
-## [Unreleased]
-
-### ✨ New Features
-
-- Settings → Advanced can back up the settings, categories and view to a file, restore them, and reset them to their defaults. Backups leave out passwords, site headers, queues and downloads.
-- New **Disc Images** category for `.iso`, `.bin`, `.cue` and `.img`, and `.md` files go to Documents. Existing categories get both, unless you already file those extensions elsewhere.
-
-### Changed
-
-- New installs extract archives automatically. Existing installs keep their current choice, which can be changed in Settings.
-- A new install starts in the language of the system also when the setup window is not shown, and in English when FDownly does not have that language.
-- On Windows, `.torrent` files and magnet links that open with FDownly have their own icons instead of the app's.
-
-### 🐛 Bug Fixes
-
-- On Windows, the default download folder and the category folders in it are written with `\` only, such as `C:\Users\me\Downloads`. A folder saved with a `/` is corrected.
-- Desktop notifications work again. Their switches in Settings, and those of the in-app messages, were lost every time FDownly started.
-- Starting FDownly no longer risks replacing the saved default download folder and other settings with the defaults.
-
-## [1.15.0] - 2026-12-28
+## [1.15.0] - 2026-12-29
 
 ### ✨ New Features
 
@@ -40,10 +21,15 @@
 - **Rename…** and **Move to…** in a download's right-click menu, for finished downloads and for torrents. The file stays in the list, and Open File, Show in Folder and Play keep working at its new name and place. A torrent that is sharing keeps sharing from the new folder. For a torrent with several files, Rename renames its folder; a torrent with a single file renames the file, and goes on sharing it under the new name.
 - Archive extraction has a fourth choice for files that already exist: **Ask me each time**. When an archive would write over files, extraction waits and shows them side by side, with the size and date of the file in the folder and in the archive, and which one is newer or larger. Choose Overwrite, Skip or Keep both for each file, or for all of them. Nothing is written until you continue; cancelling adds nothing to the folder. Choose **Decide later** to answer from Unpack tasks.
 - Turning on Settings → Torrents → **Open magnet links and .torrent files with FDownly** opens Windows Settings at FDownly's Default apps page when Windows keeps another torrent app. Choose FDownly there; the switch shows the change when you come back. The Microsoft Store build has an **Open Windows Settings** button for the same purpose.
+- Settings → Advanced can back up the settings, categories and view to a file, restore them, and reset them to their defaults. Backups leave out passwords, site headers, queues and downloads.
+- New **Disc Images** category for `.iso`, `.bin`, `.cue` and `.img`, and `.md` files go to Documents. Existing categories get both, unless you already file those extensions elsewhere.
 
 ### Changed
 
 - Extracted files keep the modified date stored in the archive (ZIP, 7z, RAR and tar), instead of the time of extraction.
+- New installs extract archives automatically. Existing installs keep their current choice, which can be changed in Settings.
+- A new install starts in the language of the system also when the setup window is not shown, and in English when FDownly does not have that language.
+- On Windows, `.torrent` files and magnet links that open with FDownly have their own icons instead of the app's.
 
 ### 🐛 Bug Fixes
 
@@ -51,6 +37,9 @@
 - In the inspector's Mirrors tab, the Source and Test result headers no longer overlap. When the inspector is narrow, the table shows only the source, its test result, what it is doing and its switch, with Test, Replace URL, Copy and Remove in a **⋯** menu. Speed, connections, priority and connection limit appear when the inspector is wide enough.
 - Changing the save location of a torrent in Show Info now moves its files too, instead of losing track of them.
 - Downloads sent from the browser extension are put in their category again, such as Video for an `.mp4`. The name the browser knows is now used when the server's is missing, and a download whose real name arrives later is filed then. Extensions typed in a category with a dot or capitals, such as `.MP4`, now match too.
+- On Windows, the default download folder and the category folders in it are written with `\` only, such as `C:\Users\me\Downloads`. A folder saved with a `/` is corrected.
+- Desktop notifications work again. Their switches in Settings, and those of the in-app messages, were lost every time FDownly started.
+- Starting FDownly no longer risks replacing the saved default download folder and other settings with the defaults.
 
 ## [1.14.0] - 2026-12-22
 
