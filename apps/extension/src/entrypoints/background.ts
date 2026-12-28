@@ -7,6 +7,7 @@ import { settingsStorage, disabledSitesStorage, pairingStorage } from '@/lib/sto
 import { pairWithDesktop, retryPairing } from '@/lib/native-pairing';
 import { isDownloadableUrl, isFetchableUrl, extractFilename } from '@/lib/utils';
 import { matchesExclusion } from '@/lib/site-rules';
+import { isFileRoute } from '@/lib/download-routes';
 import type { ExtensionSettings } from '@/types';
 import type { MediaDownloadRequest, DetectedMedia } from '@/lib/media-types';
 
@@ -484,7 +485,12 @@ export default defineBackground(() => {
         || /^(?:chrome|moz)-extension:/i.test(downloadItem.referrer ?? '')
         || !/\.pdf$/i.test(new URL(url).pathname))) return;
 
-      const matchesPattern = isDownloadableUrl(url, currentSettings.interceptPatterns);
+      const finalUrl = (downloadItem as { finalUrl?: string }).finalUrl;
+      const urls = finalUrl && isFetchableUrl(finalUrl) ? [url, finalUrl] : [url];
+      const { interceptPatterns, disabledSites } = currentSettings;
+      const filename = downloadItem.filename?.split(/[\\/]/).pop();
+      const matchesPattern = urls.some(link => isDownloadableUrl(link, interceptPatterns) || isFileRoute(link))
+        || (filename && isDownloadableUrl(new URL(encodeURIComponent(filename), url).href, interceptPatterns));
       const matchesMimeType = isDownloadableMimeType(downloadItem.mime);
 
       if (!matchesPattern && !matchesMimeType) {
@@ -492,42 +498,62 @@ export default defineBackground(() => {
       }
 
       // Excluded if the page it came from, or the file's own site, is excluded.
-      if (matchesExclusion(downloadItem.referrer, currentSettings.disabledSites) ||
-          matchesExclusion(url, currentSettings.disabledSites)) {
+      if (matchesExclusion(downloadItem.referrer, disabledSites) ||
+          urls.some(link => matchesExclusion(link, disabledSites))) {
         return;
       }
 
-      // Check if FDownly is available
-      const isAvailable = await isFDownlyReady();
-
-      if (!isAvailable) {
-        // Never cancel the browser's download when FDownly cannot take it.
-        if (currentSettings.fallbackToBrowser) {
-          console.log('[FDownly] App not running or not paired, using browser download');
-          return;
+      // A small archive can finish during the desktop's network probe. Only
+      // resume a download we paused ourselves, including on API errors.
+      if (downloadItem.paused || downloadItem.state === 'complete') return;
+      let paused = false;
+      try {
+        await browser.downloads.pause(downloadItem.id);
+        paused = true;
+      } catch {
+        // Some downloads cannot be paused. Check their state before offering.
+      }
+      try {
+        await offerDownload(downloadItem);
+      } finally {
+        if (paused && await isInProgress(downloadItem.id).catch(() => true)) {
+          await browser.downloads.resume(downloadItem.id).catch(error => console.warn('[FDownly] Could not resume download', error));
         }
-        notifyNotReady();
-        return;
       }
-
-      // Some links give the file only to the browser (a POST, a one-time link,
-      // a session the app cannot use) and a web page to the app.
-      const cookies = await getCookiesForUrl(url);
-      if (!(await getFDownlyClient().canFetch({ url, referrer: downloadItem.referrer, cookies }))) {
-        console.log('[FDownly] Only the browser gets this file, using browser download');
-        return;
-      }
-      // A small file may be saved by now: do not offer it a second time.
-      if (!(await isInProgress(downloadItem.id))) return;
-
-      // The browser keeps downloading until FDownly has accepted the file, so a
-      // refused request never loses it.
-      if (!(await sendToFDownly(url, downloadItem.referrer, downloadItem.filename))) return;
-      await dropBrowserDownload(downloadItem.id);
-
-      // Show in-page toast so the user knows the download was redirected
-      showToastInTab(1);
     });
+  }
+
+  async function offerDownload(downloadItem: { id: number; url: string; referrer?: string; filename?: string }) {
+    const url = downloadItem.url;
+    // Check if FDownly is available
+    const isAvailable = await isFDownlyReady();
+
+    if (!isAvailable) {
+      // Never cancel the browser's download when FDownly cannot take it.
+      if (currentSettings?.fallbackToBrowser) {
+        console.log('[FDownly] App not running or not paired, using browser download');
+        return;
+      }
+      notifyNotReady();
+      return;
+    }
+
+    // Some links give the file only to the browser (a POST, a one-time link,
+    // a session the app cannot use) and a web page to the app.
+    const cookies = await getCookiesForUrl(url);
+    if (!(await getFDownlyClient().canFetch({ url, referrer: downloadItem.referrer, cookies }))) {
+      console.log('[FDownly] Only the browser gets this file, using browser download');
+      return;
+    }
+    // A small file may be saved by now: do not offer it a second time.
+    if (!(await isInProgress(downloadItem.id))) return;
+
+    // Keep the original URL so signed redirect URLs can be refreshed.
+    if (!(await sendToFDownly(url, downloadItem.referrer, downloadItem.filename))) return;
+    await dropBrowserDownload(downloadItem.id);
+
+    // Show in-page toast so the user knows the download was redirected
+    showToastInTab(1);
   }
 
   async function isInProgress(id: number): Promise<boolean> {

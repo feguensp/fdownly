@@ -8,6 +8,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 interface Item {
   id: number;
   url: string;
+  finalUrl?: string;
+  paused?: boolean;
   mime?: string;
   filename?: string;
   byExtensionId?: string;
@@ -15,6 +17,8 @@ interface Item {
 }
 
 const calls: string[] = [];
+const pause = vi.fn(async () => {});
+const resume = vi.fn(async () => {});
 const app = { running: true, accessStatus: 200, dialogStatus: 200, canFetch: true, canFetchStatus: 200 };
 /** State of the browser's download by the time FDownly has answered. */
 let browserState = 'in_progress';
@@ -41,9 +45,10 @@ beforeAll(async () => {
     contextMenus: { create: () => {}, removeAll: async () => {}, onClicked: event },
     cookies: { getAll: async () => [] },
     downloads: {
+      pause, resume,
       onCreated: { addListener: (f: typeof onCreated) => (onCreated = f) },
       search: async ({ id }: { id: number }) => [{ id, state: browserState }],
-      cancel: async () => calls.push('cancel'),
+      cancel: async () => { browserState = 'interrupted'; calls.push('cancel'); },
       erase: async () => calls.push('erase'),
       download: async () => calls.push('second browser download'),
     },
@@ -81,6 +86,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
   calls.length = 0;
+  pause.mockClear();
+  resume.mockClear();
   app.running = true;
   app.accessStatus = 200;
   app.dialogStatus = 200;
@@ -93,6 +100,34 @@ beforeEach(() => {
 const zip: Item = { id: 1, url: 'https://example.com/a.zip', mime: 'application/zip' };
 
 describe('download interception', () => {
+  it.each([
+    { url: 'https://github.com/org/project/releases/download/v1/tool' },
+    { url: 'https://codeload.github.com/org/project/zip/refs/heads/main' },
+    { url: 'https://example.org/get', finalUrl: 'https://release-assets.githubusercontent.com/github-production-release-asset/123/abc?sig=test' },
+    { url: 'https://gitlab.com/group/project/-/releases/v1/downloads/tool' },
+    { url: 'https://bitbucket.org/team/repo/downloads/tool' },
+    { url: 'https://example.org/export', filename: 'project.zip' },
+  ])('holds $url during the probe without MIME metadata', async item => {
+    await onCreated!({ id: 7, ...item });
+    expect(pause).toHaveBeenCalledWith(7);
+    expect(calls).toEqual(['offer', 'cancel', 'erase']);
+    expect(resume).not.toHaveBeenCalled();
+  });
+
+  it('ignores release pages and unrelated hosts', async () => {
+    await onCreated!({ id: 7, url: 'https://github.com/org/project/releases/tag/v1' });
+    await onCreated!({ id: 8, url: 'https://other.example/org/project/releases/download/v1/tool' });
+    expect(pause).not.toHaveBeenCalled();
+  });
+
+  it('resumes a declined transfer and leaves user-paused downloads alone', async () => {
+    app.canFetch = false;
+    await onCreated!(zip);
+    await onCreated!({ ...zip, paused: true });
+    expect(resume).toHaveBeenCalledExactlyOnceWith(zip.id);
+    expect(pause).toHaveBeenCalledOnce();
+  });
+
   it.each([
     { url: 'https://example.com/reporte/ingresos/imprimir', mime: 'application/pdf' },
     { url: 'https://example.com/export?name=report.pdf', filename: 'report.pdf', mime: 'application/octet-stream' },

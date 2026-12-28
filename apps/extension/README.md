@@ -146,6 +146,20 @@ pnpm --filter @fdownly/extension build:firefox
 
 Built extensions will be in `apps/extension/dist/chrome-mv3` and `apps/extension/dist/firefox-mv2`.
 
+## Adding download support for a site
+
+For files with a recognizable suffix, add a pattern such as `*.dmg` in the extension options. The extension checks the original URL, the redirect destination when available, and the browser's filename.
+
+For direct downloads without a suffix or reliable MIME type, add an exact hostname and a narrow pathname expression in [download-routes.ts](src/lib/download-routes.ts). For example, a site that serves files at `https://files.example.org/assets/123/download` would use this entry in the routes map.
+
+```ts
+['files.example.org', /^\/assets\/\d+\/download$/],
+```
+
+Add a matching file and a nonmatching page to [interception.test.ts](src/lib/interception.test.ts). Run `pnpm --filter @fdownly/extension test`, rebuild, and reload the extension. Test both acceptance and browser fallback.
+
+The desktop app must be able to fetch the original URL. A share page that needs an API call or file selection requires a resolver in the desktop core. Browser-generated `blob:` files stay in the browser.
+
 ---
 
 ## 📜 License
