@@ -357,7 +357,7 @@ mod tests {
         let server = TestServer::start(config).await;
         let (core, dir) = core().await;
         let mut s = core.get_settings().await;
-        s.connection_limits = ConnectionLimits { max_total: 32, max_per_host: 2 };
+        s.connection_limits = ConnectionLimits { adaptive: false, max_total: 32, max_per_host: 2 };
         core.update_settings(s).await.unwrap();
         let mut r = rule("127.0.0.1");
         r.connections = Some(6);

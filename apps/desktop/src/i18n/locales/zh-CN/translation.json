@@ -1,4 +1,9 @@
 {
+  "adaptive": {
+    "label": "自动适应网络",
+    "hint": "HTTP 下载反复停滞时，暂时降低速度并减少新连接。你设置的限制仍然有效。",
+    "active": "自动限制 · {{speed}} · {{connections}} 个连接"
+  },
   "automation": {
     "selection": "所选下载完成后",
     "finished": "所选下载已完成",

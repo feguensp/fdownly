@@ -17,6 +17,7 @@ use tokio::sync::Notify;
 
 #[derive(Default)]
 struct State {
+    adaptive_cap: Option<(u64, u32)>,
     limits: ConnectionLimits,
     total: u32,
     per_host: HashMap<String, u32>,
@@ -24,6 +25,7 @@ struct State {
 
 #[derive(Clone, Default)]
 pub struct ConnectionLimiter {
+    pub(super) samples: Arc<super::adaptive::Samples>,
     state: Arc<Mutex<State>>,
     freed: Arc<Notify>,
 }
@@ -52,9 +54,25 @@ impl ConnectionLimiter {
         self.freed.notify_waiters();
     }
 
+    pub(super) fn active(&self) -> u32 {
+        self.state.lock().total
+    }
+
+    pub(super) fn adaptive_cap(&self) -> Option<(u64, u32)> {
+        self.state.lock().adaptive_cap
+    }
+
+    pub(super) fn set_adaptive(&self, cap: Option<(u64, u32)>) {
+        self.state.lock().adaptive_cap = cap;
+        self.freed.notify_waiters();
+    }
+
     fn try_take(&self, host: &str, host_cap: Option<u32>) -> bool {
         let mut s = self.state.lock();
-        let ConnectionLimits { max_total, max_per_host } = s.limits;
+        if s.adaptive_cap.is_some_and(|(_, cap)| s.total >= cap) {
+            return false;
+        }
+        let ConnectionLimits { max_total, max_per_host, .. } = s.limits;
         let max_per_host = host_cap.unwrap_or(max_per_host);
         let on_host = s.per_host.get(host).copied().unwrap_or(0);
         if (max_total != 0 && s.total >= max_total) || (max_per_host != 0 && on_host >= max_per_host) {
@@ -142,7 +160,7 @@ mod tests {
 
     #[tokio::test]
     async fn caps_per_host_and_total() {
-        let l = ConnectionLimiter::new(ConnectionLimits { max_total: 3, max_per_host: 2 });
+        let l = ConnectionLimiter::new(ConnectionLimits { adaptive: false, max_total: 3, max_per_host: 2 });
         let (p, c) = flags();
         let a1 = l.acquire("https://a.com/x", &p, &c).await.unwrap();
         let _a2 = l.acquire("https://A.com:443/y", &p, &c).await.unwrap();
@@ -164,11 +182,11 @@ mod tests {
 
     #[tokio::test]
     async fn zero_means_unlimited_and_waiters_honor_cancel() {
-        let l = ConnectionLimiter::new(ConnectionLimits { max_total: 0, max_per_host: 0 });
+        let l = ConnectionLimiter::new(ConnectionLimits { adaptive: false, max_total: 0, max_per_host: 0 });
         let (p, c) = flags();
         let held: Vec<_> = futures::future::join_all((0..50).map(|_| l.acquire("http://h/", &p, &c))).await;
         assert!(held.iter().all(|r| r.is_ok()));
-        l.set_limits(ConnectionLimits { max_total: 1, max_per_host: 1 });
+        l.set_limits(ConnectionLimits { adaptive: false, max_total: 1, max_per_host: 1 });
         c.store(true, Ordering::Release);
         assert!(matches!(l.acquire("http://h/", &p, &c).await, Err(FDownlyError::Cancelled)));
         drop(held);

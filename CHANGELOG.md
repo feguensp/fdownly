@@ -4,6 +4,8 @@
 
 ### ✨ New Features
 
+- **Automatic network adaptation** in Settings → Downloads → Connections is off by default. FDownly monitors HTTP file transfers locally, without sending test traffic. Repeated stalls across two five-second intervals trigger temporary speed and connection limits. Existing connections stay open, and lower manual limits still apply. The limits ease as transfers stabilize and clear after 30 seconds of steady progress. The status bar speed control shows the current automatic limits.
+
 - Choose a clock time for a temporary speed limit. The saved limit returns automatically, including when the chosen time falls on the next day.
 - In Settings → Downloads, choose how long to keep completed history. Cleanup is off by default and keeps files, torrents and package members.
 - New Download can clean up suggested names and prefix them with the date, site or both. Original names remain the default.

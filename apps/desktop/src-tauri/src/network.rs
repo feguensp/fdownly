@@ -72,6 +72,11 @@ pub async fn network_cost() -> bool {
 }
 
 #[tauri::command]
+pub async fn adaptive_cap(state: tauri::State<'_, AppState>) -> Result<Option<(u64, u32)>, String> {
+    state.with_core_async(|core| async move { Ok(core.adaptive_cap()) }).await
+}
+
+#[tauri::command]
 pub async fn temporary_speed(
     state: tauri::State<'_, AppState>,
     limit: u64,

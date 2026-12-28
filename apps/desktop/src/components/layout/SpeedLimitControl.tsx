@@ -26,6 +26,22 @@ export function SpeedLimitControl({ className }: { className?: string }) {
   const missingTime = duration === -1 && !clock;
   const [temporary, setTemporary] = useState<{ limit: number; until: number } | null>(null);
   const limit = temporary ? temporary.limit : saved;
+  const enabled = useSettingsStore(s => s.settings.connection_limits?.adaptive);
+  const [caps, setCaps] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    if (!enabled || !isTauri()) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const read = async () => {
+      const next = await invoke<[number, number] | null>("adaptive_cap").catch(() => null);
+      if (stopped) return;
+      setCaps(next);
+      timer = setTimeout(read, 5000);
+    };
+    void read();
+    return () => { stopped = true; clearTimeout(timer); setCaps(null); };
+  }, [enabled]);
+  const effective = caps ? Math.min(limit || Infinity, caps[0]) : limit;
   useEffect(() => setTemporary(null), [saved]);
   useEffect(() => {
     if (!temporary) return;
@@ -68,10 +84,13 @@ export function SpeedLimitControl({ className }: { className?: string }) {
         <button type="button" className={className} title={t("statusBar.limitHint")}>
           {temporary && <span>{t("automation.until")} {new Date(temporary.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
           <Gauge className="h-3.5 w-3.5" aria-hidden />
-          {limit ? t("statusBar.limit", { speed: formatSpeed(limit) }) : t("statusBar.noLimit")}
+          {effective ? t("statusBar.limit", { speed: formatSpeed(effective) }) : t("statusBar.noLimit")}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-72 space-y-3 p-3">
+        {enabled && <p role="status" className="text-xs text-muted-foreground">
+          {caps ? t("adaptive.active", { speed: formatSpeed(caps[0]), connections: caps[1] }) : t("adaptive.label")}
+        </p>}
         <div className="flex items-center justify-between">
           <Label htmlFor="limit-duration">{t("automation.duration")}</Label>
           <select id="limit-duration" className="bg-background text-xs" value={duration}

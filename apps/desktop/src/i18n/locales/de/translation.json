@@ -1,4 +1,9 @@
 {
+  "adaptive": {
+    "label": "Automatische Netzwerkanpassung",
+    "hint": "Bei wiederholten HTTP-Stockungen vorübergehend die Geschwindigkeit und neue Verbindungen begrenzen. Eigene Limits gelten weiterhin.",
+    "active": "Automatische Limits · {{speed}} · {{connections}} Verbindungen"
+  },
   "automation": {
     "selection": "Nach Abschluss der Auswahl",
     "finished": "Ausgewählte Downloads abgeschlossen",

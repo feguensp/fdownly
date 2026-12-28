@@ -296,8 +296,13 @@ impl SegmentWorker {
         };
         let stop = stopped(self.paused.clone(), self.cancelled.clone());
         tokio::pin!(stop);
+        let samples = self.limiter.as_ref().map(|limiter| &limiter.samples);
         let response = tokio::select! {
-            response = request.send() => response?,
+            response = request.send() => response.inspect_err(|err| {
+                if let Some(s) = samples.filter(|s| s.enabled() && err.is_timeout()) {
+                    s.observe(0, true);
+                }
+            })?,
             reason = &mut stop => return Err(reason),
         };
         
@@ -436,6 +441,8 @@ impl SegmentWorker {
         let mut last_event_emit = tokio::time::Instant::now();
         
         loop {
+            // Only time the network read, never disk writes or rate-limit sleeps.
+            let started = samples.filter(|s| s.enabled()).map(|_| std::time::Instant::now());
             // Pause or cancel: save progress and close the connection. The
             // flush matters: a resume reads the length of this file at once.
             let next = tokio::select! {
@@ -449,6 +456,10 @@ impl SegmentWorker {
                 next = stream.next() => next,
             };
             let Some(chunk_result) = next else { break };
+            if let (Some(s), Some(start)) = (samples, started) {
+                s.observe(chunk_result.as_ref().map_or(0, |chunk| chunk.len() as u64),
+                    start.elapsed().as_millis() >= 750 || chunk_result.is_err());
+            }
             let chunk = chunk_result?;
             // Never write past the end of a known-size segment, whatever the
             // server sends.

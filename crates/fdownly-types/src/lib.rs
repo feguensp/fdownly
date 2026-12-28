@@ -1106,6 +1106,9 @@ impl Default for TorrentSettings {
 /// server (host and port). Each segment is a connection. `0` = no limit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConnectionLimits {
+    /// Reduce HTTP traffic temporarily after sustained network stalls.
+    #[serde(default)]
+    pub adaptive: bool,
     #[serde(default = "default_max_total")]
     pub max_total: u32,
     #[serde(default = "default_max_per_host")]
@@ -1122,7 +1125,7 @@ fn default_max_per_host() -> u32 {
 
 impl Default for ConnectionLimits {
     fn default() -> Self {
-        Self { max_total: default_max_total(), max_per_host: default_max_per_host() }
+        Self { adaptive: false, max_total: default_max_total(), max_per_host: default_max_per_host() }
     }
 }
 

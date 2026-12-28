@@ -305,7 +305,7 @@ async fn per_host_cap_limits_open_connections() {
     let mut cfg = ServerConfig::new(body.clone());
     cfg.chunk_delay_ms = 2;
     let server = TestServer::start(cfg).await;
-    let limiter = ConnectionLimiter::new(fdownly_types::ConnectionLimits { max_total: 0, max_per_host: 3 });
+    let limiter = ConnectionLimiter::new(fdownly_types::ConnectionLimits { adaptive: false, max_total: 0, max_per_host: 3 });
     let mut a = Harness::new(&server.url).await;
     let mut b = Harness::new(&server.url).await;
     a.limiter = Some(limiter.clone());

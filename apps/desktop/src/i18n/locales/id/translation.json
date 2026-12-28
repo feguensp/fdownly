@@ -1,4 +1,9 @@
 {
+  "adaptive": {
+    "label": "Adaptasi jaringan otomatis",
+    "hint": "Jika unduhan HTTP sering macet, kurangi kecepatan dan koneksi baru untuk sementara. Batas Anda tetap berlaku.",
+    "active": "Batas otomatis · {{speed}} · {{connections}} koneksi"
+  },
   "automation": {
     "selection": "Setelah pilihan selesai",
     "finished": "Unduhan terpilih selesai",

@@ -1,4 +1,9 @@
 {
+  "adaptive": {
+    "label": "Adaptación automática de red",
+    "hint": "Si las descargas HTTP se interrumpen repetidamente, reduce temporalmente la velocidad y las conexiones nuevas. Se respetan tus límites.",
+    "active": "Límites automáticos · {{speed}} · {{connections}} conexiones"
+  },
   "automation": {
     "selection": "Al terminar la selección",
     "finished": "Descargas seleccionadas completadas",

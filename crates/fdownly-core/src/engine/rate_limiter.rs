@@ -16,6 +16,8 @@ pub struct RateLimiter {
 }
 
 struct RateLimiterState {
+    manual: u64,
+    adaptive: Option<u64>,
     /// Maximum tokens (bytes) in the bucket
     capacity: u64,
     /// Current available tokens
@@ -41,6 +43,8 @@ impl RateLimiter {
         
         Self {
             state: Arc::new(Mutex::new(RateLimiterState {
+                manual: bytes_per_second,
+                adaptive: None,
                 capacity,
                 tokens: capacity as f64, // Start with full bucket
                 last_refill: Instant::now(),
@@ -56,6 +60,8 @@ impl RateLimiter {
     pub fn unlimited() -> Self {
         Self {
             state: Arc::new(Mutex::new(RateLimiterState {
+                manual: 0,
+                adaptive: None,
                 capacity: u64::MAX,
                 tokens: f64::MAX,
                 last_refill: Instant::now(),
@@ -70,6 +76,22 @@ impl RateLimiter {
     /// Update the speed limit
     pub async fn set_limit(&self, bytes_per_second: u64) {
         let mut state = self.state.lock().await;
+        state.manual = bytes_per_second;
+        Self::apply_limit(&mut state);
+    }
+
+    pub(super) async fn set_adaptive(&self, cap: Option<u64>) {
+        let mut state = self.state.lock().await;
+        state.adaptive = cap;
+        Self::apply_limit(&mut state);
+    }
+
+    fn apply_limit(state: &mut RateLimiterState) {
+        let bytes_per_second = match (state.manual, state.adaptive) {
+            (0, Some(cap)) => cap,
+            (manual, Some(cap)) => manual.min(cap),
+            (manual, None) => manual,
+        };
         if bytes_per_second == 0 || bytes_per_second == u64::MAX {
             // Unlimited
             state.capacity = u64::MAX;
@@ -162,6 +184,19 @@ impl RateLimiter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn adaptation_never_overrides_a_lower_user_limit() {
+        let limiter = RateLimiter::unlimited();
+        limiter.set_adaptive(Some(500)).await;
+        assert_eq!(limiter.state.lock().await.refill_rate, 500);
+        limiter.set_limit(250).await;
+        assert_eq!(limiter.state.lock().await.refill_rate, 250);
+        limiter.set_limit(900).await;
+        assert_eq!(limiter.state.lock().await.refill_rate, 500);
+        limiter.set_adaptive(None).await;
+        assert_eq!(limiter.state.lock().await.refill_rate, 900);
+    }
     
     #[tokio::test]
     async fn test_rate_limiter_basic() {

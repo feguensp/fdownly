@@ -60,6 +60,7 @@ FDownly is a **free, open-source download manager** with a Rust engine and a lig
 - Streaming video (HLS and DASH) through the browser extension (videos with separate sound, such as most DASH ones, need `ffmpeg` installed)
 - Speed limits per download, per queue and for the whole app
 - Temporary global limits for 15, 30 or 60 minutes or until a local clock time
+- Optional automatic network adaptation in **Settings → Downloads → Connections**. When HTTP file transfers stall repeatedly, FDownly temporarily limits speed and new connections. Open the speed control in the status bar to see the automatic limits.
 - HTTP proxy support, from the system or set by hand (not for torrents)
 - Rules per site: connections, User-Agent, headers and proxy
 - Keep downloads and torrents on one network adapter, such as a VPN's; they stop when it drops

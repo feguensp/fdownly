@@ -1,4 +1,9 @@
 {
+  "adaptive": {
+    "label": "Automatic network adaptation",
+    "hint": "When HTTP downloads repeatedly stall, temporarily reduce speed and new connections. Your limits still apply.",
+    "active": "Automatic limits · {{speed}} · {{connections}} connections"
+  },
   "automation": {
     "selection": "After selection finishes",
     "finished": "Selected downloads finished",

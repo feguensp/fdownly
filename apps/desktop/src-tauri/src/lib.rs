@@ -288,6 +288,7 @@ pub fn run() {
             commands::get_disk_space,
             browser_server::renew_download_link,
             network::temporary_speed,
+            network::adaptive_cap,
             network::network_cost,
             network::set_network_blocked,
             network::network_adapters,

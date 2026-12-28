@@ -1,4 +1,9 @@
 {
+  "adaptive": {
+    "label": "Adaptação automática de rede",
+    "hint": "Se os downloads HTTP travarem repetidamente, reduza temporariamente a velocidade e as novas conexões. Seus limites continuam valendo.",
+    "active": "Limites automáticos · {{speed}} · {{connections}} conexões"
+  },
   "automation": {
     "selection": "Ao concluir a seleção",
     "finished": "Downloads selecionados concluídos",

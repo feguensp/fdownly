@@ -35,6 +35,7 @@ pub struct DownloadManager {
     temp_storage: Arc<RwLock<TempStorageSettings>>,
     /// Global and per-server connection caps for all downloads (DL-008).
     connection_limiter: super::ConnectionLimiter,
+    adaptation: tokio::sync::watch::Sender<bool>,
     /// The global speed limit: one bucket shared by every download, on top of
     /// each download's own limiter.
     global_rate_limiter: RateLimiter,
@@ -69,6 +70,9 @@ impl DownloadManager {
         let db = DownloadDatabase::new(db_path).await?;
         
         let client = HttpClient::new(&db.load_settings().await?);
+        let connection_limiter = super::ConnectionLimiter::default();
+        let global_rate_limiter = RateLimiter::unlimited();
+        let adaptation = super::adaptive::start(connection_limiter.clone(), global_rate_limiter.clone());
 
         Ok(Self {
             active_tasks: Arc::new(RwLock::new(HashMap::new())),
@@ -76,8 +80,9 @@ impl DownloadManager {
             db,
             data_dir,
             temp_storage: Arc::new(RwLock::new(TempStorageSettings::default())),
-            connection_limiter: super::ConnectionLimiter::new(Default::default()),
-            global_rate_limiter: RateLimiter::unlimited(),
+            connection_limiter,
+            global_rate_limiter,
+            adaptation,
             share_passwords: SharePasswords::default(),
             event_tx,
         })
@@ -106,6 +111,15 @@ impl DownloadManager {
     /// connection.
     pub fn set_connection_limits(&self, limits: fdownly_types::ConnectionLimits) {
         self.connection_limiter.set_limits(limits);
+        self.adaptation.send_if_modified(|enabled| {
+            if *enabled == limits.adaptive { return false; }
+            *enabled = limits.adaptive;
+            true
+        });
+    }
+
+    pub(crate) fn adaptive_cap(&self) -> Option<(u64, u32)> {
+        self.connection_limiter.adaptive_cap()
     }
 
     /// Change the global speed limit (bytes/s; None or 0 = unlimited). Running

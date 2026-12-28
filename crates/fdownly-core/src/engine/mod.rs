@@ -8,6 +8,7 @@
 //! - Crash-safe resume
 
 pub mod http_client;
+mod adaptive;
 mod persistence;
 mod package_store;
 mod scheduling_store;

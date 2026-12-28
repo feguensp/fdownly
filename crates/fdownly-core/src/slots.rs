@@ -50,6 +50,11 @@ struct State {
 }
 
 impl FDownlyCore {
+    /// Current automatic ceilings in bytes per second and HTTP connections.
+    pub fn adaptive_cap(&self) -> Option<(u64, u32)> {
+        self.download_manager.adaptive_cap()
+    }
+
     /// The override is process-local. Settings keep the permanent limit.
     pub async fn temporary_speed(&self, limit: u64, minutes: u32) {
         self.temporary_speed_for(limit, Duration::from_secs(minutes as u64 * 60)).await;

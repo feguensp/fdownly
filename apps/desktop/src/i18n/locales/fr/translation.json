@@ -1,4 +1,9 @@
 {
+  "adaptive": {
+    "label": "Adaptation automatique au réseau",
+    "hint": "Si les téléchargements HTTP se bloquent souvent, réduisez temporairement le débit et les nouvelles connexions. Vos limites restent en vigueur.",
+    "active": "Limites automatiques · {{speed}} · {{connections}} connexions"
+  },
   "automation": {
     "selection": "À la fin de la sélection",
     "finished": "Téléchargements sélectionnés terminés",

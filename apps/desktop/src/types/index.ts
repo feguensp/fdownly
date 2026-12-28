@@ -618,6 +618,7 @@ export interface ImportError {
 }
 
 export interface ConnectionLimits {
+  adaptive?: boolean;
   max_total: number;
   max_per_host: number;
 }

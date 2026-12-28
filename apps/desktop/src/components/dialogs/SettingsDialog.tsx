@@ -509,6 +509,13 @@ export function SettingsDialog() {
                 <Cable className="h-4 w-4" />
                 {t('settings.connections.title')}
               </h3>
+              <SettingRow label={t("adaptive.label")} hint={t("adaptive.hint")} htmlFor="adaptiveNetwork">
+                <Switch id="adaptiveNetwork" checked={localSettings.connection_limits?.adaptive ?? false}
+                  onCheckedChange={adaptive => handleChange("connection_limits", {
+                    ...(localSettings.connection_limits ?? { max_total: 32, max_per_host: 8 }),
+                    adaptive,
+                  })} />
+              </SettingRow>
               <div className="pl-6 grid gap-4 sm:grid-cols-2">
                 {(
                   [
@@ -526,6 +533,7 @@ export function SettingsDialog() {
                       value={localSettings.connection_limits?.[key] ?? fallback}
                       onChange={(e) =>
                         handleChange('connection_limits', {
+                          adaptive: localSettings.connection_limits?.adaptive ?? false,
                           max_total: localSettings.connection_limits?.max_total ?? 32,
                           max_per_host: localSettings.connection_limits?.max_per_host ?? 8,
                           [key]: Math.max(0, Math.min(256, parseInt(e.target.value) || 0)),
