@@ -324,16 +324,7 @@ export class FDownlyClient {
   }
 
   /**
-   * Is the app running, and do we hold a token for it? A revoked token is
-   * found out on the next request (401 → onUnauthorized).
-   */
-  async ready(): Promise<Readiness> {
-    if (!(await this.ping())) return 'not-running';
-    return (await pairingStorage.get()) ? 'ready' : 'unpaired';
-  }
-
-  /**
-   * Like ready(), but asks the app whether the token is still accepted.
+   * Ask the app whether the token is still accepted.
    */
   async checkAccess(): Promise<Readiness> {
     if (!(await this.ping())) return 'not-running';

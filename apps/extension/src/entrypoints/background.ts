@@ -231,7 +231,7 @@ export default defineBackground(() => {
 
   /** Can work be handed to FDownly now? Records why not for notifyNotReady(). */
   async function isFDownlyReady(): Promise<boolean> {
-    const readiness = await getFDownlyClient().ready();
+    const readiness = await getFDownlyClient().checkAccess();
     lastReadiness = readiness;
     if (readiness === 'unpaired') markUnpaired();
     return readiness === 'ready';

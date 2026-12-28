@@ -15,7 +15,7 @@ interface Item {
 }
 
 const calls: string[] = [];
-const app = { running: true, dialogStatus: 200, canFetch: true, canFetchStatus: 200 };
+const app = { running: true, accessStatus: 200, dialogStatus: 200, canFetch: true, canFetchStatus: 200 };
 /** State of the browser's download by the time FDownly has answered. */
 let browserState = 'in_progress';
 /** Its state once the file has been offered. */
@@ -63,6 +63,7 @@ beforeAll(async () => {
   );
   vi.stubGlobal('fetch', async (url: string) => {
     if (!app.running) throw new Error('connection refused');
+    if (url.endsWith('/api/status')) return new Response('{}', { status: app.accessStatus });
     if (url.endsWith('/api/can-fetch')) {
       return new Response(JSON.stringify({ can_fetch: app.canFetch }), { status: app.canFetchStatus });
     }
@@ -81,6 +82,7 @@ beforeAll(async () => {
 beforeEach(() => {
   calls.length = 0;
   app.running = true;
+  app.accessStatus = 200;
   app.dialogStatus = 200;
   app.canFetch = true;
   app.canFetchStatus = 200;
@@ -115,6 +117,12 @@ describe('download interception', () => {
     app.dialogStatus = status;
     await onCreated!(zip);
     expect(calls).toEqual(['offer', 'notify']);
+  });
+
+  it('leaves the download in the browser when the saved token was revoked', async () => {
+    app.accessStatus = 401;
+    await onCreated!(zip);
+    expect(calls).toEqual([]);
   });
 
   it('keeps the browser download when FDownly is not running', async () => {

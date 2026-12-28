@@ -17,6 +17,16 @@ it('takes callbacks that are added after the client was first used', async () =>
   expect(fetch.mock.calls[0][0]).toBe('http://localhost:1234/ping');
 });
 
+it.each([
+  [401, 'unpaired'],
+  [200, 'ready'],
+  [503, 'not-running'],
+])('checks saved pairing against desktop status %i', async (status, paired) => {
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json({}, { status: url.endsWith('/ping') ? 200 : status }));
+  expect(await getFDownlyClient().checkAccess()).toBe(paired);
+});
+
 it('sends social quality requests through the paired client without browser cookies', async () => {
   vi.stubGlobal('browser', { runtime: { getManifest: () => ({ version: '1' }) } });
   const fetch = vi.fn(async () => Response.json({ success: true }));

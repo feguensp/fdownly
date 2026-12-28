@@ -34,11 +34,36 @@ export function PairingSection() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PairingError | null>(null);
   const [justPaired, setJustPaired] = useState(false);
+  const [hasToken, setHasToken] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    pairingStorage.get().then((token) => setPaired(!!token));
-    return pairingStorage.watch((token) => setPaired(!!token));
-  }, []);
+    let generation = 0;
+    const refresh = async () => {
+      const request = ++generation;
+      const { port } = await settingsStorage.get();
+      const token = await pairingStorage.get();
+      const status = token ? await new FDownlyClient({ port }).checkAccess() : 'unpaired';
+      // A slow response for the previous port or token must not undo a repair.
+      if (request !== generation) return;
+      setHasToken(!!token);
+      setPaired(status === 'ready');
+      if (status !== 'ready') setJustPaired(false);
+      if (status === 'not-running') setError({ kind: 'unreachable', port });
+      else if (status === 'unpaired' && token && attempt) setError({ kind: 'automatic' });
+      else setError(previous => previous?.kind === 'unreachable' ? null : previous);
+    };
+    const stopToken = pairingStorage.watch(refresh);
+    const stopSettings = settingsStorage.watch(refresh);
+    window.addEventListener('focus', refresh);
+    void refresh();
+    return () => {
+      generation++;
+      stopToken();
+      stopSettings();
+      window.removeEventListener('focus', refresh);
+    };
+  }, [attempt]);
 
   const pair = async () => {
     const trimmed = code.trim();
@@ -69,8 +94,12 @@ export function PairingSection() {
     setBusy(true);
     setError(null);
     try {
-      if ((await pairWithDesktop()).success) setJustPaired(true);
-      else setError({ kind: 'automatic' });
+      const result = await pairWithDesktop();
+      if (result.success) {
+        // The host can return the same token, which fires no storage event.
+        setJustPaired(true);
+        setAttempt(value => value + 1);
+      } else setError({ kind: 'automatic' });
     } finally {
       setBusy(false);
     }
@@ -78,9 +107,12 @@ export function PairingSection() {
 
   const forget = async () => {
     await pairingStorage.clear();
+    setError(null);
+    setAttempt(0);
     setJustPaired(false);
   };
 
+  if (paired === null) return <Loader2 className="h-4 w-4 animate-spin" />;
   if (paired) {
     return (
       <Card title={t('pairing.title')}>
@@ -138,6 +170,11 @@ export function PairingSection() {
             {t('pairing.pair')}
           </Button>
         </form>
+        {hasToken && (
+          <Button variant="outline" disabled={busy} onClick={() => void forget()}>
+            {t('pairing.forget')}
+          </Button>
+        )}
         {error && (
           <p className="mt-2 text-sm text-destructive" role="alert">
             {pairingError(error)}
