@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { systemLanguage } from "@/i18n/apply";
 import { readConfig, writeConfig, type ConfigParts } from "@/lib/config-file";
+import { joinFolder } from "@/lib/native-path";
 import { cleanLocal, LOCAL_DEFAULTS, pickLocal } from "@/lib/local-settings";
 import { useCategoryStore } from "@/stores/categories";
 import { DEFAULT_EXTRACTION_POLICY, useExtractionStore } from "@/stores/extraction";
@@ -16,7 +17,8 @@ export async function backupConfig(): Promise<boolean> {
   const { save } = await import("@tauri-apps/plugin-dialog");
   const { writeTextFile } = await import("@tauri-apps/plugin-fs");
   const day = new Date().toLocaleDateString("sv-SE");
-  const path = await save({ filters: FILTERS, defaultPath: `fdownly-settings-${day}.json` });
+  const folder = await invoke<string>("data_folder");
+  const path = await save({ filters: FILTERS, defaultPath: joinFolder(folder, `fdownly-settings-${day}.json`) });
   if (!path) return false;
   const text = writeConfig({
     settings: await invoke<Record<string, unknown>>("backup_settings"),
@@ -33,7 +35,7 @@ export async function backupConfig(): Promise<boolean> {
 export async function chooseConfig(): Promise<ConfigParts | null> {
   const { open } = await import("@tauri-apps/plugin-dialog");
   const { readTextFile } = await import("@tauri-apps/plugin-fs");
-  const path = await open({ filters: FILTERS, multiple: false });
+  const path = await open({ filters: FILTERS, multiple: false, defaultPath: await invoke<string>("data_folder") });
   if (typeof path !== "string") return null;
   return readConfig(await readTextFile(path), useSettingsStore.getState().settings.default_download_path);
 }

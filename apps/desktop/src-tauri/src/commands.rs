@@ -883,6 +883,12 @@ pub async fn update_settings(
     Ok(saved)
 }
 
+/// FDownly's data folder, where settings backups go unless another is chosen.
+#[tauri::command]
+pub fn data_folder(state: State<'_, AppState>) -> String {
+    state.data_dir.to_string_lossy().into_owned()
+}
+
 /// The settings for a backup file, without passwords or headers.
 #[tauri::command]
 pub async fn backup_settings(state: State<'_, AppState>) -> Result<Settings, String> {
