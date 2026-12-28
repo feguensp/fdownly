@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { failureHint } from "@/lib/download-health";
+import { canRenew, renewLink } from "@/lib/download-actions";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { RefreshCw } from "@/components/ui/icons";
@@ -160,6 +162,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** The Details tab for one download, in one column beside the table. Size, speed and actions are in the header. */
 export function DownloadTab({ download: d }: { download: DetailedDownload }) {
+  const hint = d.status === "failed" && d.error ? failureHint(d.error) : null;
   const { t } = useTranslation();
   const queue = useQueueStore((s) => s.queues.get(d.queue_id));
   const category = useCategoryStore((s) => (d.category_id ? s.categories.get(d.category_id) : undefined));
@@ -191,7 +194,15 @@ export function DownloadTab({ download: d }: { download: DetailedDownload }) {
         {d.error && (
           <>
             <dt className="self-start text-muted-foreground">{t("inspector.lastError")}</dt>
-            <dd className="min-w-0 text-destructive [overflow-wrap:anywhere]">{d.error}</dd>
+              <dd className="min-w-0 [overflow-wrap:anywhere]">
+                <span className="text-destructive">{d.error}</span>
+                {hint && <p className="mt-1">{t(`health.${hint}`)}</p>}
+                {hint === "refresh" && canRenew(d) && (
+                  <Button size="sm" variant="outline" className="mt-2" onClick={() => void renewLink(d)}>
+                    {t("health.renew")}
+                  </Button>
+                )}
+              </dd>
           </>
         )}
       </Section>

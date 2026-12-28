@@ -879,6 +879,20 @@ async fn shared_with(link: &str, cfg: ServerConfig) -> (Harness, TestServer) {
 }
 
 #[tokio::test]
+async fn onedrive_public_file_and_sign_in_page() {
+    let body = pattern(3 * MIB);
+    let url = "https://1drv.ms/u/s!file?e=key";
+    let (mut h, server) = shared(url, &body, vec![]).await;
+    h.run(3, 0).await.unwrap();
+    h.assert_completed_exactly(&body);
+    assert_eq!(h.download.url, url);
+    assert!(server.requests().iter().all(|r| r.path == "/u/s!file?e=key&download=1"));
+
+    let (mut h, _server) = shared(url, &body, vec![("/u/s!", "<html>Sign in</html>".into())]).await;
+    assert!(h.run(1, 0).await.unwrap_err().contains("no public file"));
+}
+
+#[tokio::test]
 async fn dropbox_and_pixeldrain_links_give_the_file() {
     let body = pattern(3 * MIB);
     let (mut h, server) = shared("https://www.dropbox.com/scl/fi/abc/a.zip?rlkey=k&dl=0", &body, vec![]).await;

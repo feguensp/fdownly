@@ -10,6 +10,7 @@ interface Item {
   url: string;
   finalUrl?: string;
   paused?: boolean;
+  incognito?: boolean;
   mime?: string;
   filename?: string;
   byExtensionId?: string;
@@ -17,6 +18,7 @@ interface Item {
 }
 
 const calls: string[] = [];
+const write = vi.fn();
 const pause = vi.fn(async () => {});
 const resume = vi.fn(async () => {});
 const app = { running: true, accessStatus: 200, dialogStatus: 200, canFetch: true, canFetchStatus: 200 };
@@ -31,6 +33,7 @@ const event = { addListener: () => {} };
 vi.mock('wxt/sandbox', () => ({ defineBackground: (main: () => void) => main }));
 vi.mock('wxt/storage', () => ({
   storage: {
+    setItem: write,
     getItem: async (key: string) => (key === 'local:pairingToken' ? 'token' : null),
     watch: () => () => {},
   },
@@ -86,6 +89,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   calls.length = 0;
+  write.mockClear();
   pause.mockClear();
   resume.mockClear();
   app.running = true;
@@ -100,6 +104,24 @@ beforeEach(() => {
 const zip: Item = { id: 1, url: 'https://example.com/a.zip', mime: 'application/zip' };
 
 describe('download interception', () => {
+  it('records only the reason and time, and skips private downloads', async () => {
+    app.canFetch = false;
+    await onCreated!({ ...zip, url: zip.url + '?token=private', filename: 'private.zip' });
+    expect(write).toHaveBeenCalledWith('local:lastHandoff', { reason: 'browser', time: expect.any(Number) });
+    write.mockClear();
+    await onCreated!({ ...zip, incognito: true });
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it('distinguishes an unpaired browser from a successful handoff', async () => {
+    app.accessStatus = 401;
+    await onCreated!(zip);
+    expect(write).toHaveBeenCalledWith('local:lastHandoff', expect.objectContaining({ reason: 'pair' }));
+    app.accessStatus = 200;
+    await onCreated!(zip);
+    expect(write).toHaveBeenCalledWith('local:lastHandoff', expect.objectContaining({ reason: 'accepted' }));
+  });
+
   it.each([
     { url: 'https://github.com/org/project/releases/download/v1/tool' },
     { url: 'https://codeload.github.com/org/project/zip/refs/heads/main' },

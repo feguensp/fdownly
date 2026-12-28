@@ -5,13 +5,11 @@
 /// of files, which the browser extension passes on, are not such links.
 pub(super) fn reason(url: &url::Url) -> Option<(&'static str, &'static str)> {
     const VISITORS: &str = "it only gives files to a web browser";
-    const LATER: &str = "its links are not supported yet";
     let first = url.path_segments().and_then(|mut p| p.next()).unwrap_or("");
     Some(match url.host_str()?.trim_start_matches("www.") {
         "4shared.com" if url.path().ends_with(".html") || first == "folder" => ("4shared", "it only gives files to people who are signed in"),
         "gofile.io" if first == "d" => ("GoFile", VISITORS),
         "1fichier.com" if url.query().is_some() && first.is_empty() => ("1fichier", VISITORS),
-        "1drv.ms" => ("OneDrive", LATER),
         _ => return None,
     })
 }
@@ -26,7 +24,6 @@ mod tests {
             ("https://www.4shared.com/zip/abc/a.html", "4shared"),
             ("https://gofile.io/d/abc", "GoFile"),
             ("https://1fichier.com/?abc&af=1", "1fichier"),
-            ("https://1drv.ms/u/s!abc?e=x", "OneDrive"),
         ] {
             let error = ShareLink::parse(url).unwrap().err().unwrap().to_string();
             assert!(error.starts_with(site) && error.contains("extension"), "{error}");

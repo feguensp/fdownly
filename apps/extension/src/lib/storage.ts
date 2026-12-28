@@ -17,6 +17,19 @@ const PAIRING_TOKEN_KEY = 'local:pairingToken';
  */
 const AUTO_PAIR_KEY = 'local:autoPairPending';
 
+// Keep only the latest decision. Never persist a URL, file name or cookies.
+export type Handoff = 'off' | 'local' | 'type' | 'excluded' | 'offline' | 'pair' |
+  'browser' | 'finished' | 'refused' | 'accepted' | 'paused';
+export const HANDOFF_KEY = 'local:lastHandoff';
+export interface HandoffRecord { reason: Handoff; time: number }
+export async function recordHandoff(reason: Handoff): Promise<void> {
+  try {
+    await storage.setItem(HANDOFF_KEY, { reason, time: Date.now() });
+  } catch {
+    // Diagnostic storage must never block a transfer.
+  }
+}
+
 /**
  * Storage manager for extension settings using WXT storage API
  */

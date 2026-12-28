@@ -1,4 +1,13 @@
 {
+  "health": {
+    "refresh": "Actualiza la página de origen en el navegador vinculado y vuelve a intentarlo.",
+    "login": "Inicia sesión en el sitio y solicita otro enlace.",
+    "missing": "Comprueba si el archivo se movió o eliminó.",
+    "wait": "El servidor está ocupado. Espera antes de reintentar.",
+    "space": "Libera espacio en la unidad de destino.",
+    "network": "Comprueba la conexión y el proxy.",
+    "renew": "Renovar enlace"
+  },
   "setup": {
     "title": "Termina de configurar FDownly",
     "intro": "Dos pasos rápidos para descargar vídeos e integrar el navegador. Puedes omitir ambos.",

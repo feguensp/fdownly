@@ -1,4 +1,18 @@
 {
+  "handoff": {
+    "title": "Unduhan terakhir",
+    "off": "Aktifkan pengalihan otomatis di pengaturan.",
+    "local": "Hanya peramban yang dapat menyimpan berkas ini.",
+    "type": "Tambahkan jenis berkas ini di pengaturan ekstensi.",
+    "excluded": "Aktifkan unduhan untuk situs ini.",
+    "offline": "Buka FDownly dan periksa port.",
+    "pair": "Pasangkan peramban di pengaturan ekstensi.",
+    "browser": "Aplikasi gagal mengambil berkas. Lanjutkan di peramban.",
+    "finished": "Transfer peramban sudah berakhir.",
+    "refused": "Aplikasi menolak unduhan. Periksa koneksi.",
+    "accepted": "Dikirim ke FDownly.",
+    "paused": "Lanjutkan unduhan di peramban."
+  },
   "status": {
     "downloading": "Mengunduh",
     "paused": "Dijeda",

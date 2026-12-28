@@ -1073,6 +1073,12 @@ impl FDownlyCore {
             return true;
         }
         if let Some(link) = share::ShareLink::parse(url) {
+            // A preview may be a sign-in page even when the browser
+            // can access it. Confirm public access before taking over.
+            if let Ok(file @ (share::ShareLink::OneDrive(_) | share::ShareLink::Repository(_))) = link {
+                let Ok(client) = self.download_manager.client().map(|c| c.plain(url)) else { return false };
+                return tokio::time::timeout(TIMEOUT, file.fetch(&client, None)).await.is_ok_and(|r| r.is_ok());
+            }
             return link.is_ok();
         }
         let Ok(client) = self.download_manager.client().map(|c| c.for_site(url)) else { return true };

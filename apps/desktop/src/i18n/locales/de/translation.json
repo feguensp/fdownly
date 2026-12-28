@@ -1,4 +1,13 @@
 {
+  "health": {
+    "refresh": "Aktualisiere die Quellseite im gekoppelten Browser und versuche es erneut.",
+    "login": "Melde dich auf der Website an und fordere einen neuen Link an.",
+    "missing": "Prüfe, ob die Datei verschoben oder gelöscht wurde.",
+    "wait": "Der Server ist ausgelastet. Versuche es später erneut.",
+    "space": "Schaffe Platz auf dem Ziellaufwerk.",
+    "network": "Prüfe die Verbindung und den Proxy.",
+    "renew": "Link erneuern"
+  },
   "setup": {
     "title": "Einrichtung von FDownly abschließen",
     "intro": "Zwei kurze Schritte für Videodownloads und die Browser-Integration. Du kannst beide überspringen.",

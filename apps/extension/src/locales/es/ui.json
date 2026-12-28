@@ -1,4 +1,18 @@
 {
+  "handoff": {
+    "title": "Última descarga",
+    "off": "Activa la interceptación automática en ajustes.",
+    "local": "Solo el navegador puede guardar este archivo.",
+    "type": "Añade este tipo de archivo en los ajustes de la extensión.",
+    "excluded": "Activa las descargas para este sitio.",
+    "offline": "Abre FDownly y comprueba el puerto.",
+    "pair": "Vincula el navegador en los ajustes de la extensión.",
+    "browser": "La aplicación no pudo obtener el archivo. Continúa en el navegador.",
+    "finished": "La transferencia del navegador ya terminó.",
+    "refused": "La aplicación rechazó la descarga. Comprueba la conexión.",
+    "accepted": "Enviado a FDownly.",
+    "paused": "Reanuda la descarga en el navegador."
+  },
   "status": {
     "downloading": "Descargando",
     "paused": "Pausada",

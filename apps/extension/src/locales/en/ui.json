@@ -1,4 +1,18 @@
 {
+  "handoff": {
+    "title": "Last download",
+    "off": "Enable automatic interception in settings.",
+    "local": "This file can only be saved by the browser.",
+    "type": "Add this file type in extension settings.",
+    "excluded": "Enable downloads for this site.",
+    "offline": "Start FDownly and check the port.",
+    "pair": "Pair this browser in extension settings.",
+    "browser": "The app couldn’t fetch the file. Continue in the browser.",
+    "finished": "The browser transfer already ended.",
+    "refused": "The app didn’t accept the download. Check the connection.",
+    "accepted": "Sent to FDownly.",
+    "paused": "Resume the paused download in your browser."
+  },
   "status": {
     "downloading": "Downloading",
     "paused": "Paused",

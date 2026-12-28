@@ -1,4 +1,18 @@
 {
+  "handoff": {
+    "title": "Dernier téléchargement",
+    "off": "Activez l’interception automatique dans les paramètres.",
+    "local": "Seul le navigateur peut enregistrer ce fichier.",
+    "type": "Ajoutez ce type de fichier dans les paramètres de l’extension.",
+    "excluded": "Activez les téléchargements pour ce site.",
+    "offline": "Ouvrez FDownly et vérifiez le port.",
+    "pair": "Associez le navigateur dans les paramètres de l’extension.",
+    "browser": "Le fichier est inaccessible à l’application. Continuez dans le navigateur.",
+    "finished": "Le transfert du navigateur est terminé.",
+    "refused": "L’application a refusé le téléchargement. Vérifiez la connexion.",
+    "accepted": "Envoyé à FDownly.",
+    "paused": "Reprenez le téléchargement dans le navigateur."
+  },
   "status": {
     "downloading": "Téléchargement",
     "paused": "En pause",

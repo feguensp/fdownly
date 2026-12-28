@@ -2,6 +2,7 @@
 
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { canAutoRenew } from "./download-health";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { toast } from "sonner";
 import i18n from "@/i18n";
@@ -238,7 +239,7 @@ export function setupEventListeners(): () => void {
   }));
 
   // Listen for status changes
-  registerListener(listen<CoreEvent>("download-status", (event) => {
+  registerListener(listen<CoreEvent>("download-status", async (event) => {
     if (isCleanedUp) return;
     const data = event.payload;
     if (data.type === "DownloadStatusChanged") {
@@ -270,6 +271,21 @@ export function setupEventListeners(): () => void {
         }
       } else if (data.payload.status === "failed" && data.payload.error) {
         const download = useDownloadStore.getState().downloads.get(data.payload.id);
+        if (renewing.has(data.payload.id)) return;
+        if (download && !attemptedRenewal.has(download.id) && canAutoRenew(download, data.payload.error)) {
+          // A second expired link must not cause an endless retry cycle.
+          attemptedRenewal.add(download.id);
+          renewing.add(download.id);
+          try {
+            await invoke("renew_download_link", { id: download.id });
+            return;
+          } catch {
+            // Keep the original failure when no unique safe link was available.
+            if (isCleanedUp || useDownloadStore.getState().downloads.get(download.id)?.status !== "failed") return;
+          } finally {
+            renewing.delete(download.id);
+          }
+        }
         const filename = download?.filename || i18n.t('toasts.unknownFile');
         toast.error(i18n.t('toasts.downloadFailedNamed', { filename }), {
           description: data.payload.error,
@@ -317,6 +333,7 @@ export function setupEventListeners(): () => void {
     const data = event.payload;
     if (data.type === "DownloadRemoved") {
       useDownloadStore.getState().removeDownload(data.payload.id);
+      attemptedRenewal.delete(data.payload.id);
       forgetSpeedHistory(data.payload.id);
     }
   }));
@@ -511,9 +528,10 @@ export function setupEventListeners(): () => void {
   };
 }
 
-/**
- * Check if all downloads in a queue are complete and execute post-action if so
- */
+const attemptedRenewal = new Set<string>();
+const renewing = new Set<string>();
+
+/** Wait for pending automatic renewals before running a queue's post-action. */
 async function checkQueueCompletion(queueId: string) {
   const downloadStore = useDownloadStore.getState();
   const queueStore = useQueueStore.getState();
@@ -522,7 +540,7 @@ async function checkQueueCompletion(queueId: string) {
   
   // Check if there are any non-completed, non-failed downloads
   const pendingDownloads = queueDownloads.filter(
-    (d) => d.status !== 'completed' && d.status !== 'failed'
+    (d) => renewing.has(d.id) || (d.status !== 'completed' && d.status !== 'failed')
   );
   
   if (pendingDownloads.length > 0 || queueDownloads.length === 0) {

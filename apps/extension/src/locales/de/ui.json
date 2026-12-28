@@ -1,4 +1,18 @@
 {
+  "handoff": {
+    "title": "Letzter Download",
+    "off": "Aktiviere die automatische Übernahme in den Einstellungen.",
+    "local": "Nur der Browser kann diese Datei speichern.",
+    "type": "Füge diesen Dateityp in den Erweiterungseinstellungen hinzu.",
+    "excluded": "Aktiviere Downloads für diese Website.",
+    "offline": "Starte FDownly und prüfe den Port.",
+    "pair": "Kopple den Browser in den Erweiterungseinstellungen.",
+    "browser": "Die App konnte die Datei nicht abrufen. Fahre im Browser fort.",
+    "finished": "Der Browsertransfer ist beendet.",
+    "refused": "Die App hat den Download abgelehnt. Prüfe die Verbindung.",
+    "accepted": "An FDownly gesendet.",
+    "paused": "Setze den Download im Browser fort."
+  },
   "status": {
     "downloading": "Wird heruntergeladen",
     "paused": "Pausiert",

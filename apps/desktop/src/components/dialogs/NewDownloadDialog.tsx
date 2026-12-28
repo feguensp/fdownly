@@ -55,7 +55,8 @@ import { getPendingClipboardUrls, getPendingDropUrls, getPendingSession, getPend
 import { getDefaultBasePath, getCategoryDownloadPath, detectCategoryFromFilename } from '@/lib/download-path';
 import type { LinkInfo, Download as DownloadType } from '@/types';
 import { ALGORITHM_LABEL, parseChecksum } from '@/lib/checksum';
-import { findDuplicates } from '@/lib/add-preflight';
+import { findDuplicates, siblingName } from '@/lib/add-preflight';
+import { openDownloadedFile, resumeDownload, retryDownload } from '@/lib/download-actions';
 import { splitUrls } from '@/stores/mirrors';
 import { formatBytes } from '@/lib/utils';
 import { isMagnet } from '@/lib/torrent';
@@ -820,6 +821,32 @@ export function NewDownloadDialog() {
                   <CopyCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
                   <span>{t('preflight.samePath', { name: duplicates.samePath.filename })}</span>
                 </p>
+              )}
+              {(duplicates.sameUrl || duplicates.samePath) && (
+                <div className="flex flex-wrap gap-2">
+                  {duplicates.sameUrl && ['completed', 'paused', 'failed'].includes(duplicates.sameUrl.status) && (
+                    <Button type="button" size="sm" variant="outline" onClick={() => {
+                      const existing = duplicates.sameUrl;
+                      if (!existing) return;
+                      setShowNewDownloadDialog(false);
+                      if (existing.status === 'completed') void openDownloadedFile(existing);
+                      else if (existing.status === 'paused') void resumeDownload(existing);
+                      else void retryDownload(existing);
+                    }}>
+                      {duplicates.sameUrl.status === 'completed' ? t('downloadItem.openFile')
+                        : duplicates.sameUrl.status === 'paused' ? t('common.resume') : t('common.retry')}
+                    </Button>
+                  )}
+                  {effectiveFilename && (duplicates.samePath || !filenameEdited) && (
+                    <Button type="button" size="sm" variant="outline" onClick={() => {
+                      handleFilenameChange(siblingName(allDownloads.values(), destination, effectiveFilename));
+                      setShowAdvancedPath(true);
+                    }}>{t('extraction.conflict.choices.rename')}</Button>
+                  )}
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setShowNewDownloadDialog(false)}>
+                    {t('extraction.conflict.choices.skip')}
+                  </Button>
+                </div>
               )}
               {lowSpace && (
                 <p className="flex items-start gap-2 text-destructive">

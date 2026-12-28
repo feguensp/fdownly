@@ -9,7 +9,9 @@ mod dropbox;
 mod google;
 mod mediafire;
 mod mega;
+mod onedrive;
 mod pixeldrain;
+mod repository;
 pub(crate) mod swisstransfer;
 mod wetransfer;
 
@@ -106,6 +108,8 @@ pub enum ShareLink {
     Mediafire(MediafireLink),
     Google(GoogleLink),
     Dropbox(DropboxLink),
+    OneDrive(onedrive::OneDriveLink),
+    Repository(repository::FileLink),
     Pixeldrain(PixeldrainLink),
     WeTransfer(WeTransferLink),
     SwissTransfer(SwissTransferLink),
@@ -121,6 +125,8 @@ impl ShareLink {
             "mediafire.com" => Some(MediafireLink::parse(&url)?.map(Self::Mediafire)),
             "drive.google.com" | "docs.google.com" => Some(GoogleLink::parse(&url)?.map(Self::Google)),
             "dropbox.com" => Some(DropboxLink::parse(&url)?.map(Self::Dropbox)),
+            "1drv.ms" | "onedrive.live.com" => Some(onedrive::OneDriveLink::parse(url)?.map(Self::OneDrive)),
+            "github.com" | "huggingface.co" | "hf.co" => repository::FileLink::parse(url).map(|file| Ok(Self::Repository(file))),
             "pixeldrain.com" => Some(PixeldrainLink::parse(&url)?.map(Self::Pixeldrain)),
             "we.tl" | "wetransfer.com" => Some(WeTransferLink::parse(&url)?.map(Self::WeTransfer)),
             "swisstransfer.com" => Some(SwissTransferLink::parse(&url)?.map(Self::SwissTransfer)),
@@ -140,6 +146,8 @@ impl ShareLink {
             Self::Mediafire(link) => link.fetch(client, base.unwrap_or(mediafire::SITE)).await,
             Self::Google(link) => link.fetch(client, base).await,
             Self::Dropbox(link) => link.fetch(client, base).await,
+            Self::OneDrive(link) => link.fetch(client, base).await,
+            Self::Repository(link) => link.fetch(client, base).await,
             Self::Pixeldrain(link) => link.fetch(client, base).await,
             Self::WeTransfer(link) => link.fetch(client, base).await,
             Self::SwissTransfer(link) => link.fetch(client, base).await,
@@ -173,7 +181,8 @@ impl ShareLink {
             Self::Mega(link) => link.handle(),
             Self::Mediafire(link) => link.key(),
             Self::Pixeldrain(link) => link.id(),
-            Self::Google(_) | Self::Dropbox(_) | Self::WeTransfer(_) | Self::SwissTransfer(_) => crate::filename::DEFAULT_FILENAME,
+            Self::Repository(_) => crate::filename::DEFAULT_FILENAME,
+            Self::Google(_) | Self::Dropbox(_) | Self::OneDrive(_) | Self::WeTransfer(_) | Self::SwissTransfer(_) => crate::filename::DEFAULT_FILENAME,
         }
     }
 
@@ -191,6 +200,8 @@ impl ShareLink {
             Self::Mediafire(_) => mediafire::NAME,
             Self::Google(_) => google::NAME,
             Self::Dropbox(_) => dropbox::NAME,
+            Self::OneDrive(_) => "OneDrive",
+            Self::Repository(link) => link.site,
             Self::Pixeldrain(_) => pixeldrain::NAME,
             Self::WeTransfer(_) => wetransfer::NAME,
             Self::SwissTransfer(_) => swisstransfer::NAME,

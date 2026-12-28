@@ -1,4 +1,13 @@
 {
+  "health": {
+    "refresh": "Refresh the source page in your paired browser and try again.",
+    "login": "Sign in on the source site and request a new link.",
+    "missing": "Check whether the file was moved or removed.",
+    "wait": "The server is busy. Wait before retrying.",
+    "space": "Free space on the destination drive.",
+    "network": "Check the connection and proxy settings.",
+    "renew": "Renew link"
+  },
   "setup": {
     "title": "Finish setting up FDownly",
     "intro": "Two quick steps for video downloads and browser integration. You can skip both.",

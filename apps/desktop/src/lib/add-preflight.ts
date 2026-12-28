@@ -36,6 +36,18 @@ export interface Duplicates {
   samePath: Download | null;
 }
 
+/** Suggest a sibling name without colliding with another queued file. */
+export function siblingName(downloads: Iterable<Download>, folder: string, name: string): string {
+  const insensitive = caseInsensitiveFs();
+  const taken = new Set(Array.from(downloads, d => pathKey(d.destination, d.filename, insensitive)));
+  const dot = name.lastIndexOf(".");
+  const split = dot > 0 ? dot : name.length;
+  for (let i = 1; ; i++) {
+    const candidate = name.slice(0, split) + " (" + i + ")" + name.slice(split);
+    if (!taken.has(pathKey(folder, candidate, insensitive))) return candidate;
+  }
+}
+
 export function findDuplicates(
   downloads: Iterable<Download>,
   url: string,

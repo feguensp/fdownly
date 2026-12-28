@@ -4,6 +4,11 @@
 
 ### ✨ New Features
 
+- The extension popup shows what happened to the last download and how to fix common handoff problems. It stores only the result and time, and skips private downloads.
+- The download inspector suggests next steps for common errors. When a signed HTTPS link expires, FDownly asks the paired browser once per download per session for a matching link on the active page.
+- New Download accepts public OneDrive files that allow direct downloads and individual file previews from GitHub and Hugging Face.
+- Duplicate warnings offer actions for the matching download and can suggest a new filename without changing the original file.
+
 - Paste a SwissTransfer link (`swisstransfer.com/d/…`) in New Download and choose which of its files to download; they are added as a package. A transfer with a password asks for it, in New Download or when one of its downloads starts, and its waiting downloads continue once it is entered. Choose **Remember it for this transfer** to keep it in the system's credential store; Settings → Saved Logins → **Transfer passwords** lists them, opens a transfer's page and forgets a password. Expired transfers, download limits and virus checks are explained when they stop a download.
 - Paste a WeTransfer link (`we.tl/…` or `wetransfer.com/downloads/…`) to download the transfer in FDownly, with pause and resume. A transfer of several files comes as one ZIP file. Expired and password-protected transfers say so.
 - **Rename…** and **Move to…** in a download's right-click menu, for finished downloads and for torrents. The file stays in the list, and Open File, Show in Folder and Play keep working at its new name and place. A torrent that is sharing keeps sharing from the new folder. For a torrent with several files, Rename renames its folder; a torrent with a single file renames the file, and goes on sharing it under the new name.

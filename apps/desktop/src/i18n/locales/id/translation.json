@@ -1,4 +1,13 @@
 {
+  "health": {
+    "refresh": "Muat ulang halaman sumber di peramban yang dipasangkan dan coba lagi.",
+    "login": "Masuk ke situs asal dan minta tautan baru.",
+    "missing": "Periksa apakah berkas dipindahkan atau dihapus.",
+    "wait": "Server sibuk. Tunggu sebelum mencoba lagi.",
+    "space": "Kosongkan ruang di drive tujuan.",
+    "network": "Periksa koneksi dan proksi.",
+    "renew": "Perbarui tautan"
+  },
   "setup": {
     "title": "Selesaikan penyiapan FDownly",
     "intro": "Dua langkah singkat untuk mengunduh video dan mengintegrasikan peramban. Keduanya dapat dilewati.",
