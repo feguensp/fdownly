@@ -469,6 +469,7 @@
     "usernamePlaceholder": "Enter username"
   },
   "defaultCategories": {
+    "discImages": "Disc Images",
     "archives": "Archives",
     "documents": "Documents",
     "images": "Images",
@@ -1247,6 +1248,28 @@
     "renamedSharing": "Renamed to “{{name}}”. It keeps sharing."
   },
   "settings": {
+    "config": {
+      "title": "Backup and reset",
+      "backup": "Back up settings",
+      "backupHint": "Saves settings, categories and view to a file. Passwords, site headers, queues and downloads are not included.",
+      "backupButton": "Back up…",
+      "restore": "Restore settings",
+      "restoreHint": "Replaces the current settings with those of a backup file.",
+      "restoreButton": "Restore…",
+      "reset": "Reset settings",
+      "resetHint": "Puts all settings, categories and the view back to their defaults.",
+      "resetButton": "Reset…",
+      "confirmRestoreTitle": "Restore these settings?",
+      "confirmRestoreText": "Your current settings, categories and view are replaced by those in the file. Downloads, queues and saved logins stay.",
+      "confirmResetTitle": "Reset all settings?",
+      "confirmResetText": "All settings go back to their defaults, including proxy and site rules. Categories you added are removed. Downloads, queues and saved logins stay. This cannot be undone.",
+      "saved": "Settings backed up",
+      "restored": "Settings restored",
+      "resetDone": "Settings reset to defaults",
+      "failed": "The settings could not be changed or saved",
+      "invalid": "This is not a valid FDownly settings backup",
+      "newer": "This backup is from a newer version of FDownly"
+    },
     "searchSettings": "Search settings",
     "noMatches": "No matching settings",
     "appearanceTitle": "Appearance",

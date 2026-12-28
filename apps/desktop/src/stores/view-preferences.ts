@@ -195,6 +195,49 @@ export const useViewPreferences = create<ViewPreferencesState>()(
   )
 );
 
+/** The choices a settings backup holds; not which panels happen to be open. */
+const VIEW_KEYS = [
+  "viewMode", "density", "visibleColumns", "columnWidths", "groupByPackage", "createPackageSubfolder",
+  "saveArchivePasswords", "askArchivePassword", "inspectorPinned", "zoom", "singleDetails",
+] as const;
+type ViewBackup = Pick<ViewPreferencesState, (typeof VIEW_KEYS)[number]>;
+
+const pickView = (state: ViewPreferencesState) =>
+  Object.fromEntries(VIEW_KEYS.map((key) => [key, state[key]])) as unknown as ViewBackup;
+
+export const exportView = () => pickView(useViewPreferences.getState());
+
+export const resetView = () => useViewPreferences.setState(pickView(useViewPreferences.getInitialState()));
+
+/** Apply the valid choices of a backup; the others stay as they are. */
+export function restoreView(value: unknown): void {
+  const from = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  const next: Partial<ViewBackup> = {};
+  if (from.viewMode === "list" || from.viewMode === "detailed") next.viewMode = from.viewMode;
+  if (from.density === "comfortable" || from.density === "compact") next.density = from.density;
+  if (typeof from.zoom === "number" && from.zoom >= 0.5 && from.zoom <= 2) next.zoom = from.zoom;
+  for (const key of [
+    "groupByPackage", "createPackageSubfolder", "saveArchivePasswords", "askArchivePassword", "inspectorPinned", "singleDetails",
+  ] as const) {
+    const on = from[key];
+    if (typeof on === "boolean") next[key] = on;
+  }
+  if (Array.isArray(from.visibleColumns)) {
+    const visible = from.visibleColumns;
+    next.visibleColumns = COLUMNS.filter((c) => !c.hideable || visible.includes(c.id)).map((c) => c.id);
+  }
+  if (from.columnWidths && typeof from.columnWidths === "object") {
+    const widths = from.columnWidths as Record<string, unknown>;
+    next.columnWidths = Object.fromEntries(
+      COLUMNS.flatMap(({ id, minWidth }) => {
+        const width = widths[id];
+        return typeof width === "number" && width >= minWidth && width <= 5000 ? [[id, width]] : [];
+      }),
+    );
+  }
+  useViewPreferences.setState(next);
+}
+
 export function getColumnWidth(widths: Partial<Record<ColumnId, number>>, id: ColumnId): number {
   return widths[id] ?? COLUMNS.find((c) => c.id === id)?.defaultWidth ?? 100;
 }

@@ -883,6 +883,39 @@ pub async fn update_settings(
     Ok(saved)
 }
 
+/// The settings for a backup file, without passwords or headers.
+#[tauri::command]
+pub async fn backup_settings(state: State<'_, AppState>) -> Result<Settings, String> {
+    state
+        .with_core_async(|core| async move {
+            Ok(fdownly_core::settings_without_secrets(&core.get_settings().await))
+        })
+        .await
+}
+
+/// Save the settings of a backup file. Nothing changes when they are invalid.
+#[tauri::command]
+pub async fn restore_settings(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    settings: serde_json::Value,
+) -> Result<Settings, String> {
+    let settings = state
+        .with_core_async(|core| async move { core.settings_from_backup(&settings).await })
+        .await?;
+    update_settings(app, state, settings).await
+}
+
+/// Put every setting back to its default, in the given language.
+#[tauri::command]
+pub async fn reset_settings(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    language: String,
+) -> Result<Settings, String> {
+    update_settings(app, state, Settings { language, ..Settings::default() }).await
+}
+
 // ============================================================================
 // Credentials Commands
 // ============================================================================

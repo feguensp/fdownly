@@ -2,13 +2,21 @@
 
 ## [Unreleased]
 
+### ✨ New Features
+
+- Settings → Advanced can back up the settings, categories and view to a file, restore them, and reset them to their defaults. Backups leave out passwords, site headers, queues and downloads.
+- New **Disc Images** category for `.iso`, `.bin`, `.cue` and `.img`, and `.md` files go to Documents. Existing categories get both, unless you already file those extensions elsewhere.
+
 ### Changed
 
+- New installs extract archives automatically. Existing installs keep their current choice, which can be changed in Settings.
+- A new install starts in the language of the system also when the setup window is not shown, and in English when FDownly does not have that language.
 - On Windows, `.torrent` files and magnet links that open with FDownly have their own icons instead of the app's.
 
 ### 🐛 Bug Fixes
 
 - On Windows, the default download folder and the category folders in it are written with `\` only, such as `C:\Users\me\Downloads`. A folder saved with a `/` is corrected.
+- Desktop notifications work again. Their switches in Settings, and those of the in-app messages, were lost every time FDownly started.
 - Starting FDownly no longer risks replacing the saved default download folder and other settings with the defaults.
 
 ## [1.15.0] - 2026-12-28

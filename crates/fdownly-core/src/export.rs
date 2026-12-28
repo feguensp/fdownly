@@ -141,6 +141,40 @@ impl FDownlyCore {
         serde_json::to_string_pretty(&data).map_err(|e| FDownlyError::Serialization(e.to_string()))
     }
 
+    /// The settings of a backup file, ready to save. What the file does not
+    /// have stays as it is, and so does what belongs to this computer: start
+    /// at sign-in, the network adapter, and folders of another system.
+    pub async fn settings_from_backup(&self, backup: &serde_json::Value) -> Result<Settings, FDownlyError> {
+        let invalid = |e: String| FDownlyError::Serialization(e);
+        let backup = backup.as_object().ok_or_else(|| invalid("not a settings object".into()))?;
+        let current = self.get_settings().await;
+        let mut merged = serde_json::to_value(&current).map_err(|e| invalid(e.to_string()))?;
+        if let Some(fields) = merged.as_object_mut() {
+            for (key, value) in backup {
+                if fields.contains_key(key) {
+                    fields.insert(key.clone(), value.clone());
+                }
+            }
+        }
+        let mut settings: Settings = serde_json::from_value(merged).map_err(|e| invalid(e.to_string()))?;
+        settings.start_on_boot = current.start_on_boot;
+        settings.network_adapter = current.network_adapter;
+        settings.max_concurrent_downloads = settings.max_concurrent_downloads.max(1);
+        settings.default_segments = settings.default_segments.max(1);
+        if settings.browser_integration_port == 0 {
+            settings.browser_integration_port = current.browser_integration_port;
+        }
+        if !settings.default_download_path.is_absolute() {
+            settings.default_download_path = current.default_download_path;
+        }
+        if settings.temp_storage.custom_path.as_ref().is_some_and(|p| !p.is_absolute()) {
+            settings.temp_storage = current.temp_storage;
+        }
+        keep_proxy_secrets(&mut settings.proxy, &current.proxy);
+        keep_rule_secrets(&mut settings.site_rules, &current.site_rules);
+        Ok(settings)
+    }
+
     /// Import a file written by [`Self::export_data`], also by older versions
     /// (those hold cookies and the proxy sign-in, which are then used).
     ///
@@ -244,6 +278,34 @@ mod tests {
         s.proxy.password = Some("s3cret-f".into());
         core.update_settings(s).await.unwrap();
         (core, dir, d)
+    }
+
+    #[tokio::test]
+    async fn a_settings_backup_has_no_secrets_and_keeps_those_here() {
+        let (core, dir, _) = with_secrets().await;
+        let backup = serde_json::to_value(settings_without_secrets(&core.get_settings().await)).unwrap();
+        assert!(!backup.to_string().contains("s3cret"));
+
+        let mut changed = backup.clone();
+        changed["language"] = "fr".into();
+        changed["start_on_boot"] = true.into();
+        changed["default_download_path"] = "not/absolute".into();
+        changed["unknown"] = 1.into();
+        changed.as_object_mut().unwrap().remove("theme");
+        let restored = core.settings_from_backup(&changed).await.unwrap();
+        assert_eq!(restored.language, "fr");
+        assert!(!restored.start_on_boot);
+        assert_eq!(restored.default_download_path, core.get_settings().await.default_download_path);
+        assert_eq!(restored.proxy.password.as_deref(), Some("s3cret-f"));
+
+        // Another proxy never gets the sign-in of this one.
+        changed["proxy"]["http_proxy"] = "http://elsewhere.test:8080".into();
+        assert_eq!(core.settings_from_backup(&changed).await.unwrap().proxy.password, None);
+
+        changed["max_retries"] = "many".into();
+        assert!(core.settings_from_backup(&changed).await.is_err());
+        assert!(core.settings_from_backup(&serde_json::json!([])).await.is_err());
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     /// The browser extension follows the language through this signal.

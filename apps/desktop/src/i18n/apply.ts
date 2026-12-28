@@ -20,8 +20,13 @@ function savedLanguage(): string | null {
 // Capture before applyLocale writes the first-paint mirror.
 export const initialLanguage = savedLanguage();
 
+/** The system's language, or English when the app does not speak it. */
+export function systemLanguage(): string {
+  return getLocale(globalThis.navigator?.language ?? DEFAULT_LOCALE).code;
+}
+
 export function bootLanguage(): string {
-  return getLocale(initialLanguage ?? globalThis.navigator?.language ?? DEFAULT_LOCALE).code;
+  return initialLanguage ? getLocale(initialLanguage).code : systemLanguage();
 }
 
 /** Read the persisted font override (null = follow the language default). */

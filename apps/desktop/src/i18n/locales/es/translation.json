@@ -469,6 +469,7 @@
     "usernamePlaceholder": "Introduce el nombre de usuario"
   },
   "defaultCategories": {
+    "discImages": "Imágenes de disco",
     "archives": "Comprimidos",
     "documents": "Documentos",
     "images": "Imágenes",
@@ -1247,6 +1248,28 @@
     "renamedSharing": "Nuevo nombre: «{{name}}». Sigue compartiendo."
   },
   "settings": {
+    "config": {
+      "title": "Copia de seguridad y restablecimiento",
+      "backup": "Hacer copia de la configuración",
+      "backupHint": "Guarda la configuración, las categorías y la vista en un archivo. No incluye contraseñas, encabezados de sitios, colas ni descargas.",
+      "backupButton": "Hacer copia…",
+      "restore": "Restaurar la configuración",
+      "restoreHint": "Sustituye la configuración actual por la de una copia de seguridad.",
+      "restoreButton": "Restaurar…",
+      "reset": "Restablecer la configuración",
+      "resetHint": "Devuelve toda la configuración, las categorías y la vista a sus valores predeterminados.",
+      "resetButton": "Restablecer…",
+      "confirmRestoreTitle": "¿Restaurar esta configuración?",
+      "confirmRestoreText": "La configuración, las categorías y la vista actuales se sustituyen por las del archivo. Las descargas, las colas y los inicios de sesión guardados se conservan.",
+      "confirmResetTitle": "¿Restablecer toda la configuración?",
+      "confirmResetText": "Toda la configuración vuelve a sus valores predeterminados, incluidos el proxy y las reglas de sitios. Se eliminan las categorías que añadiste. Las descargas, las colas y los inicios de sesión guardados se conservan. Esta acción no se puede deshacer.",
+      "saved": "Copia de la configuración guardada",
+      "restored": "Configuración restaurada",
+      "resetDone": "Configuración restablecida",
+      "failed": "No se pudo cambiar o guardar la configuración",
+      "invalid": "Este archivo no es una copia válida de la configuración de FDownly",
+      "newer": "Esta copia es de una versión más reciente de FDownly"
+    },
     "searchSettings": "Buscar ajustes",
     "noMatches": "No hay ajustes coincidentes",
     "appearanceTitle": "Apariencia",

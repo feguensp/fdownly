@@ -90,6 +90,7 @@ import { extractionError, useExtractionStore } from '@/stores/extraction';
 import { ArchivePasswords } from '@/components/settings/ArchivePasswords';
 import { AfterDownloadsSetting } from '@/components/settings/AfterDownloadsSetting';
 import { SettingRow } from '@/components/settings/SettingRow';
+import { ConfigBackup } from '@/components/settings/ConfigBackup';
 import { Dependencies } from '@/components/settings/Dependencies';
 import { TorrentSettings } from '@/components/settings/TorrentSettings';
 import { ExtractionPolicyForm } from '@/components/extraction/ExtractionPolicyForm';
@@ -1395,6 +1396,8 @@ export function SettingsDialog() {
       case 'advanced':
         return (
           <div className="space-y-6">
+            <ConfigBackup onReplaced={handleClose} />
+            <Separator />
             <div className="space-y-4">
               <h3 className="text-sm font-medium flex items-center gap-2">
                 <Info className="h-4 w-4" />

@@ -18,7 +18,7 @@ const isTauri = () =>
 export type Workspace = "downloads" | "unpack" | "collector";
 
 export const DEFAULT_EXTRACTION_POLICY: ExtractionPolicy = {
-  auto_extract: false,
+  auto_extract: true,
   destination_mode: "subfolder",
   custom_destination: null,
   conflict_policy: "rename",

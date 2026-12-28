@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
 import i18n from "@/i18n";
+import { addNewDefaults, DEFAULT_CATEGORIES } from "@/lib/default-categories";
 
 export interface Category {
   id: string;
@@ -22,6 +23,8 @@ interface CategoryState {
   updateCategory: (id: string, updates: Partial<Category>) => void;
   removeCategory: (id: string) => void;
   setSelectedCategory: (id: string | null) => void;
+  replaceCategories: (categories: Category[]) => void;
+  resetToDefaults: () => void;
 }
 
 /** English names of the built-in categories, and their locale keys. */
@@ -32,6 +35,7 @@ const DEFAULT_CATEGORY_KEYS: Record<string, string> = {
   Images: 'defaultCategories.images',
   Archives: 'defaultCategories.archives',
   Programs: 'defaultCategories.programs',
+  'Disc Images': 'defaultCategories.discImages',
 };
 
 /**
@@ -43,53 +47,6 @@ export function translateCategoryName(name: string): string {
   const key = DEFAULT_CATEGORY_KEYS[name];
   return key ? i18n.t(key) : name;
 }
-
-// Default categories with proper UUIDs and icon IDs
-// Using deterministic UUIDs so they're consistent across sessions
-const DEFAULT_CATEGORIES: Category[] = [
-  {
-    id: '00000000-0000-0000-0000-000000000001',
-    name: 'Music',
-    icon: 'music',
-    color: '#22c55e',
-    extensions: ['mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg', 'wma'],
-  },
-  {
-    id: '00000000-0000-0000-0000-000000000002',
-    name: 'Videos',
-    icon: 'film',
-    color: '#ef4444',
-    extensions: ['mp4', 'mkv', 'avi', 'mov', 'wmv', 'flv', 'webm'],
-  },
-  {
-    id: '00000000-0000-0000-0000-000000000003',
-    name: 'Documents',
-    icon: 'file-text',
-    color: '#3b82f6',
-    extensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf'],
-  },
-  {
-    id: '00000000-0000-0000-0000-000000000004',
-    name: 'Images',
-    icon: 'image',
-    color: '#a855f7',
-    extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp', 'ico'],
-  },
-  {
-    id: '00000000-0000-0000-0000-000000000005',
-    name: 'Archives',
-    icon: 'archive',
-    color: '#f59e0b',
-    extensions: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz'],
-  },
-  {
-    id: '00000000-0000-0000-0000-000000000006',
-    name: 'Programs',
-    icon: 'box',
-    color: '#06b6d4',
-    extensions: ['exe', 'msi', 'dmg', 'pkg', 'deb', 'rpm', 'app'],
-  },
-];
 
 const initialCategories = new Map<string, Category>(
   DEFAULT_CATEGORIES.map((cat) => [cat.id, cat])
@@ -131,7 +88,9 @@ export const useCategoryStore = create<CategoryState>()(
 
       setSelectedCategory: (id) => set({ selectedCategoryId: id }),
       
-      // Reset categories to defaults (for dev mode)
+      replaceCategories: (categories) =>
+        set({ categories: new Map(categories.map((c) => [c.id, c])), selectedCategoryId: null }),
+
       resetToDefaults: () => set({ 
         categories: initialCategories,
         selectedCategoryId: null,
@@ -139,6 +98,12 @@ export const useCategoryStore = create<CategoryState>()(
     }),
     {
       name: "dlman-categories",
+      version: 1,
+      migrate: (persisted, version) => {
+        const saved = persisted as { categories?: [string, Category][] };
+        if (version < 1 && saved?.categories?.length) saved.categories = addNewDefaults(saved.categories);
+        return saved;
+      },
       partialize: (state) => ({
         categories: Array.from(state.categories.entries()),
         selectedCategoryId: state.selectedCategoryId,

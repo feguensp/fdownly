@@ -480,6 +480,7 @@
     "usernamePlaceholder": "Digite o nome de usuário"
   },
   "defaultCategories": {
+    "discImages": "Imagens de disco",
     "archives": "Arquivos",
     "documents": "Documentos",
     "images": "Imagens",
@@ -1267,6 +1268,28 @@
     "renamedSharing": "Renomeado para “{{name}}”. Continua compartilhando."
   },
   "settings": {
+    "config": {
+      "title": "Backup e redefinição",
+      "backup": "Fazer backup das configurações",
+      "backupHint": "Salva as configurações, as categorias e a exibição em um arquivo. Senhas, cabeçalhos de sites, filas e downloads não são incluídos.",
+      "backupButton": "Fazer backup…",
+      "restore": "Restaurar configurações",
+      "restoreHint": "Substitui as configurações atuais pelas de um arquivo de backup.",
+      "restoreButton": "Restaurar…",
+      "reset": "Redefinir configurações",
+      "resetHint": "Retorna todas as configurações, as categorias e a exibição aos valores padrão.",
+      "resetButton": "Redefinir…",
+      "confirmRestoreTitle": "Restaurar estas configurações?",
+      "confirmRestoreText": "Suas configurações, categorias e exibição atuais serão substituídas pelas do arquivo. Downloads, filas e logins salvos são mantidos.",
+      "confirmResetTitle": "Redefinir todas as configurações?",
+      "confirmResetText": "Todas as configurações voltam aos valores padrão, incluindo proxy e regras de sites. As categorias que você adicionou são removidas. Downloads, filas e logins salvos são mantidos. Isso não pode ser desfeito.",
+      "saved": "Backup das configurações salvo",
+      "restored": "Configurações restauradas",
+      "resetDone": "Configurações redefinidas",
+      "failed": "Não foi possível alterar ou salvar as configurações",
+      "invalid": "Este arquivo não é um backup válido das configurações do FDownly",
+      "newer": "Este backup é de uma versão mais recente do FDownly"
+    },
     "searchSettings": "Configurações de pesquisa",
     "noMatches": "Nenhuma configuração correspondente",
     "appearanceTitle": "Aparência",

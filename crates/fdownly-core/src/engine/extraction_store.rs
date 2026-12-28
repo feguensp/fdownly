@@ -45,6 +45,15 @@ pub(crate) async fn create_extraction_tables(pool: &SqlitePool) -> Result<(), FD
     )
     .execute(pool)
     .await?;
+    // Automatic extraction is on in a new profile. One that was used before
+    // and never chose keeps it off, as it was.
+    sqlx::query(
+        "INSERT OR IGNORE INTO extraction_policy (id, json) SELECT 1, CASE \
+         WHEN EXISTS (SELECT 1 FROM settings) OR EXISTS (SELECT 1 FROM downloads) \
+         THEN '{\"auto_extract\":false}' ELSE '{\"auto_extract\":true}' END",
+    )
+    .execute(pool)
+    .await?;
     Ok(())
 }
 
@@ -232,10 +241,14 @@ mod tests {
         assert_eq!(loaded[0].conflict_policy, ConflictPolicy::Skip);
         assert_eq!(loaded[0].part_paths.len(), 2);
 
-        assert!(!db.load_extraction_policy().await.unwrap().auto_extract);
-        let policy = ExtractionPolicy { auto_extract: true, ..Default::default() };
-        db.save_extraction_policy(&policy).await.unwrap();
+        // On in a new profile, also after a restart with settings saved.
+        db.load_settings().await.unwrap();
+        let db = DownloadDatabase::new(dir.join("test.db")).await.unwrap();
+        assert_eq!(db.load_extraction_policy().await.unwrap(), ExtractionPolicy::default());
         assert!(db.load_extraction_policy().await.unwrap().auto_extract);
+        let policy = ExtractionPolicy { auto_extract: false, ..Default::default() };
+        db.save_extraction_policy(&policy).await.unwrap();
+        assert!(!db.load_extraction_policy().await.unwrap().auto_extract);
 
         db.delete_extraction_tasks(&[task.id]).await.unwrap();
         assert!(db.load_extraction_tasks().await.unwrap().is_empty());

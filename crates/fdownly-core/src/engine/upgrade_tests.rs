@@ -50,7 +50,7 @@ async fn v1_database_upgrades_without_data_loss() {
         assert_eq!(w.status, DownloadStatus::Queued);
         assert_eq!(w.url, waiting.url);
 
-        // New features start empty / at defaults.
+        // New features start empty, and nothing starts extracting by itself.
         assert!(db.load_packages().await.unwrap().is_empty());
         assert!(db.load_scheduling().await.unwrap().is_empty());
         assert!(db.load_extraction_tasks().await.unwrap().is_empty());

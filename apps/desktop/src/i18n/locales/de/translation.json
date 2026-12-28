@@ -469,6 +469,7 @@
     "usernamePlaceholder": "Geben Sie den Benutzernamen ein"
   },
   "defaultCategories": {
+    "discImages": "Datenträgerabbilder",
     "archives": "Archive",
     "documents": "Dokumente",
     "images": "Bilder",
@@ -1247,6 +1248,28 @@
     "renamedSharing": "Umbenannt in „{{name}}“. Es wird weiter geteilt."
   },
   "settings": {
+    "config": {
+      "title": "Sichern und zurücksetzen",
+      "backup": "Einstellungen sichern",
+      "backupHint": "Speichert Einstellungen, Kategorien und Ansicht in einer Datei. Passwörter, Website-Header, Warteschlangen und Downloads sind nicht enthalten.",
+      "backupButton": "Sichern…",
+      "restore": "Einstellungen wiederherstellen",
+      "restoreHint": "Ersetzt die aktuellen Einstellungen durch die einer Sicherungsdatei.",
+      "restoreButton": "Wiederherstellen…",
+      "reset": "Einstellungen zurücksetzen",
+      "resetHint": "Setzt alle Einstellungen, Kategorien und die Ansicht auf die Standardwerte zurück.",
+      "resetButton": "Zurücksetzen…",
+      "confirmRestoreTitle": "Diese Einstellungen wiederherstellen?",
+      "confirmRestoreText": "Ihre aktuellen Einstellungen, Kategorien und die Ansicht werden durch die der Datei ersetzt. Downloads, Warteschlangen und gespeicherte Anmeldungen bleiben erhalten.",
+      "confirmResetTitle": "Alle Einstellungen zurücksetzen?",
+      "confirmResetText": "Alle Einstellungen werden auf die Standardwerte zurückgesetzt, auch Proxy und Website-Regeln. Von Ihnen hinzugefügte Kategorien werden entfernt. Downloads, Warteschlangen und gespeicherte Anmeldungen bleiben erhalten. Dies kann nicht rückgängig gemacht werden.",
+      "saved": "Einstellungen gesichert",
+      "restored": "Einstellungen wiederhergestellt",
+      "resetDone": "Einstellungen zurückgesetzt",
+      "failed": "Die Einstellungen konnten nicht geändert oder gespeichert werden",
+      "invalid": "Dies ist keine gültige Sicherung der FDownly-Einstellungen",
+      "newer": "Diese Sicherung stammt von einer neueren FDownly-Version"
+    },
     "searchSettings": "Sucheinstellungen",
     "noMatches": "Keine passenden Einstellungen",
     "appearanceTitle": "Darstellung",

@@ -343,6 +343,9 @@ pub fn run() {
             commands::save_archive_password,
             commands::reveal_archive_password,
             // Data commands
+            commands::backup_settings,
+            commands::restore_settings,
+            commands::reset_settings,
             commands::export_data,
             commands::import_data,
             // File system commands

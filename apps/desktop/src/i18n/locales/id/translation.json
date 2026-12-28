@@ -469,6 +469,7 @@
     "usernamePlaceholder": "Masukkan nama pengguna"
   },
   "defaultCategories": {
+    "discImages": "Citra Disk",
     "archives": "Arsip",
     "documents": "Dokumen",
     "images": "Gambar",
@@ -1247,6 +1248,28 @@
     "renamedSharing": "Nama diganti menjadi “{{name}}”. Tetap dibagikan."
   },
   "settings": {
+    "config": {
+      "title": "Cadangkan dan atur ulang",
+      "backup": "Cadangkan pengaturan",
+      "backupHint": "Menyimpan pengaturan, kategori, dan tampilan ke file. Kata sandi, header situs, antrean, dan unduhan tidak disertakan.",
+      "backupButton": "Cadangkan…",
+      "restore": "Pulihkan pengaturan",
+      "restoreHint": "Mengganti pengaturan saat ini dengan pengaturan dari file cadangan.",
+      "restoreButton": "Pulihkan…",
+      "reset": "Atur ulang pengaturan",
+      "resetHint": "Mengembalikan semua pengaturan, kategori, dan tampilan ke default.",
+      "resetButton": "Atur ulang…",
+      "confirmRestoreTitle": "Pulihkan pengaturan ini?",
+      "confirmRestoreText": "Pengaturan, kategori, dan tampilan Anda saat ini diganti dengan yang ada di file. Unduhan, antrean, dan login tersimpan tetap ada.",
+      "confirmResetTitle": "Atur ulang semua pengaturan?",
+      "confirmResetText": "Semua pengaturan kembali ke default, termasuk proksi dan aturan situs. Kategori yang Anda tambahkan dihapus. Unduhan, antrean, dan login tersimpan tetap ada. Tindakan ini tidak dapat dibatalkan.",
+      "saved": "Pengaturan dicadangkan",
+      "restored": "Pengaturan dipulihkan",
+      "resetDone": "Pengaturan diatur ulang",
+      "failed": "Pengaturan tidak dapat diubah atau disimpan",
+      "invalid": "Ini bukan cadangan pengaturan FDownly yang valid",
+      "newer": "Cadangan ini berasal dari versi FDownly yang lebih baru"
+    },
     "searchSettings": "Pengaturan pencarian",
     "noMatches": "Tidak ada pengaturan yang cocok",
     "appearanceTitle": "Tampilan",

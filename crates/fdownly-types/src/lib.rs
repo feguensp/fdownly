@@ -685,8 +685,9 @@ pub struct ExtractionConflict {
     pub incoming_is_dir: bool,
 }
 
-/// Global extraction policy. Auto-extraction is off until the user opts in.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// Global extraction policy. Auto-extraction is on in new profiles; one from
+/// before that keeps its choice (extraction_store.rs).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExtractionPolicy {
     #[serde(default)]
     pub auto_extract: bool,
@@ -701,7 +702,7 @@ pub struct ExtractionPolicy {
 impl Default for ExtractionPolicy {
     fn default() -> Self {
         Self {
-            auto_extract: false,
+            auto_extract: true,
             destination_mode: ExtractDestinationMode::Subfolder,
             custom_destination: None,
             conflict_policy: ConflictPolicy::Rename,

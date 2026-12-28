@@ -1,15 +1,8 @@
-import { bootLanguage } from "@/i18n/apply";
+import { bootLanguage, initialLanguage } from "@/i18n/apply";
 import { create } from "zustand";
-import type { AfterDownloadsAction, Theme, Settings } from "@/types";
+import { pickLocal, readLocal, writeLocal, type LocalSettings } from "@/lib/local-settings";
+import type { Theme, Settings } from "@/types";
 import { DEFAULT_TORRENT_SETTINGS } from "@/types";
-
-const AUTO_UPDATE_KEY = "dlman-auto-check-updates";
-const AFTER_DOWNLOADS_KEY = "dlman-after-downloads-action";
-
-const storedAfterDownloadsAction = (): AfterDownloadsAction => {
-  const v = globalThis.localStorage?.getItem(AFTER_DOWNLOADS_KEY);
-  return v === "shutdown" || v === "sleep" || v === "hibernate" || v === "quit" ? v : "none";
-};
 
 interface SettingsState {
   // Settings as an object (for easy passing to dialogs)
@@ -22,6 +15,8 @@ interface SettingsState {
   setDevMode: (devMode: boolean) => void;
   updateSettings: (settings: Partial<Settings>) => void;
   setDefaultDownloadPath: (path: string) => void;
+  /** Show settings the backend has already saved, and keep the local ones. */
+  adopt: (saved: Settings, local: Partial<LocalSettings>) => void;
   // Load settings from backend (SQLite - single source of truth)
   loadFromBackend: () => Promise<void>;
   // Save current settings to backend
@@ -37,7 +32,6 @@ const defaultSettings: Settings = {
   max_concurrent_downloads: 4,
   default_segments: 4,
   global_speed_limit: null,
-  data_saver: globalThis.localStorage?.getItem("fdownly-data-saver") === "true",
   theme: "system",
   dev_mode: false,
   minimize_to_tray: true,
@@ -51,19 +45,8 @@ const defaultSettings: Settings = {
   remember_last_path: true,
   max_retries: 5,
   retry_delay_seconds: 30,
-  // Notification settings
-  notify_on_complete: true,
-  notify_on_error: true,
-  notify_sound: true,
-  // Toast settings (in-app notifications)
-  toast_show_success: true,
-  toast_show_error: true,
-  toast_show_info: true,
-  // Update settings
-  auto_check_updates: globalThis.localStorage?.getItem(AUTO_UPDATE_KEY) !== "false",
-  after_downloads_action: storedAfterDownloadsAction(),
-  history_days: Number(globalThis.localStorage?.getItem("fdownly-history-days")) || 0,
-  filename_style: (globalThis.localStorage?.getItem("fdownly-filename-style") as Settings["filename_style"]) || "original",
+  // Notifications, toasts, updates and other settings kept by the interface
+  ...readLocal(),
   // Localization
   language: bootLanguage(),
   font: null,
@@ -99,17 +82,7 @@ export const useSettingsStore = create<SettingsState>()(
       get().saveToBackend();
     },
     updateSettings: (newSettings) => {
-      if (newSettings.history_days !== undefined) globalThis.localStorage?.setItem("fdownly-history-days", String(newSettings.history_days));
-      if (newSettings.filename_style) globalThis.localStorage?.setItem("fdownly-filename-style", newSettings.filename_style);
-      if (newSettings.data_saver !== undefined) {
-        globalThis.localStorage?.setItem("fdownly-data-saver", String(newSettings.data_saver));
-      }
-      if (newSettings.auto_check_updates !== undefined) {
-        globalThis.localStorage?.setItem(AUTO_UPDATE_KEY, String(newSettings.auto_check_updates));
-      }
-      if (newSettings.after_downloads_action !== undefined) {
-        globalThis.localStorage?.setItem(AFTER_DOWNLOADS_KEY, newSettings.after_downloads_action);
-      }
+      writeLocal(newSettings);
       set((state) => ({
         settings: { ...state.settings, ...newSettings },
       }));
@@ -124,6 +97,11 @@ export const useSettingsStore = create<SettingsState>()(
       get().saveToBackend();
     },
     
+    adopt: (saved, local) => {
+      writeLocal(local);
+      set((state) => ({ settings: { ...saved, ...pickLocal(state.settings), ...local } }));
+    },
+
     // Load settings from backend SQLite (single source of truth)
     loadFromBackend: async () => {
       const isTauri = typeof window !== 'undefined' && (window as any).__TAURI_INTERNALS__ !== undefined;
@@ -136,17 +114,14 @@ export const useSettingsStore = create<SettingsState>()(
       try {
         const { invoke } = await import('@tauri-apps/api/core');
         const backendSettings = await invoke<Settings>('get_settings');
+        // A new profile starts in the language of the system.
+        const newLanguage = !initialLanguage && backendSettings.language === "en" && bootLanguage() !== "en";
+        if (newLanguage) backendSettings.language = bootLanguage();
         set((state) => ({
-          settings: {
-            ...backendSettings,
-            data_saver: state.settings.data_saver,
-            auto_check_updates: state.settings.auto_check_updates,
-            after_downloads_action: state.settings.after_downloads_action,
-            history_days: state.settings.history_days,
-            filename_style: state.settings.filename_style,
-          },
+          settings: { ...backendSettings, ...pickLocal(state.settings) },
           loaded: true,
         }));
+        if (newLanguage) await get().saveToBackend();
       } catch (err) {
         console.error('[Settings] Failed to load settings from backend:', err);
         set({ loaded: true }); // Still mark as loaded with defaults

@@ -469,6 +469,7 @@
     "usernamePlaceholder": "Saisissez le nom d'utilisateur"
   },
   "defaultCategories": {
+    "discImages": "Images disque",
     "archives": "Archives",
     "documents": "Documents",
     "images": "Images",
@@ -1247,6 +1248,28 @@
     "renamedSharing": "Renommé en « {{name}} ». Le partage continue."
   },
   "settings": {
+    "config": {
+      "title": "Sauvegarde et réinitialisation",
+      "backup": "Sauvegarder les paramètres",
+      "backupHint": "Enregistre les paramètres, les catégories et l’affichage dans un fichier. Les mots de passe, les en-têtes de sites, les files d’attente et les téléchargements ne sont pas inclus.",
+      "backupButton": "Sauvegarder…",
+      "restore": "Restaurer les paramètres",
+      "restoreHint": "Remplace les paramètres actuels par ceux d’un fichier de sauvegarde.",
+      "restoreButton": "Restaurer…",
+      "reset": "Réinitialiser les paramètres",
+      "resetHint": "Rétablit les valeurs par défaut des paramètres, des catégories et de l’affichage.",
+      "resetButton": "Réinitialiser…",
+      "confirmRestoreTitle": "Restaurer ces paramètres ?",
+      "confirmRestoreText": "Vos paramètres, catégories et affichage actuels sont remplacés par ceux du fichier. Les téléchargements, les files d’attente et les identifiants enregistrés sont conservés.",
+      "confirmResetTitle": "Réinitialiser tous les paramètres ?",
+      "confirmResetText": "Tous les paramètres reviennent à leurs valeurs par défaut, y compris le proxy et les règles de sites. Les catégories que vous avez ajoutées sont supprimées. Les téléchargements, les files d’attente et les identifiants enregistrés sont conservés. Cette action est irréversible.",
+      "saved": "Paramètres sauvegardés",
+      "restored": "Paramètres restaurés",
+      "resetDone": "Paramètres réinitialisés",
+      "failed": "Impossible de modifier ou d’enregistrer les paramètres",
+      "invalid": "Ce fichier n’est pas une sauvegarde valide des paramètres de FDownly",
+      "newer": "Cette sauvegarde provient d’une version plus récente de FDownly"
+    },
     "searchSettings": "Rechercher des paramètres",
     "noMatches": "Aucun paramètre correspondant",
     "appearanceTitle": "Apparence",
