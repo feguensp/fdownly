@@ -162,6 +162,8 @@ export const fa: Messages = {
     appImage: "AppImage",
     macNote: "پس از نصب، این را اجرا کنید تا macOS اجازه دهد FDownly باز شود:",
     copyCommand: "دستور کپی",
+    storeUpdates: "به‌روزرسانی خودکار",
+    openStore: "باز کردن فروشگاه",
     notInRelease: "در آخرین نسخه وجود ندارد. همه نسخه‌های GitHub را ببینید.",
     download: "دانلود کنید",
     browserExtension: "پسوند مرورگر",
@@ -181,7 +183,7 @@ export const fa: Messages = {
       `دانلود FDownly، مدیر دانلود رایگان و منبع باز برای ${os}. دانلودهای موازی که پس از خرابی از سر گرفته می شوند.`,
     windows: {
       title: "FDownly برای Windows",
-      body: "به عنوان یک نصب کننده MSI یا یک برنامه راه اندازی",
+      body: "از Microsoft Store، یا به‌صورت نصب‌کننده MSI یا برنامه راه‌اندازی",
       noteTitle: "اگر Windows یک هشدار نشان می دهد",
       note: "FDownly هنوز کد امضا نشده است، بنابراین Windows SmartScreen ممکن است اولین بار به شما هشدار دهد. «اطلاعات بیشتر» را انتخاب کنید، سپس «به هر حال اجرا شود».",
     },

@@ -162,6 +162,8 @@ export const ar: Messages = {
     appImage: "صورة التطبيق",
     macNote: "بعد التثبيت، قم بتشغيل هذا حتى يتيح macOS فتح FDownly:",
     copyCommand: "أمر النسخ",
+    storeUpdates: "يتم التحديث تلقائيًا",
+    openStore: "فتح المتجر",
     notInRelease: "ليس في الإصدار الأخير. شاهد جميع الإصدارات على GitHub.",
     download: "تنزيل",
     browserExtension: "إضافة المتصفح",
@@ -181,7 +183,7 @@ export const ar: Messages = {
       `تنزيل FDownly، مدير التنزيل المجاني مفتوح المصدر لـ ${os}. التنزيلات الموازية التي يتم استئنافها بعد حدوث عطل.`,
     windows: {
       title: "FDownly لـ Windows",
-      body: "كمثبت MSI أو برنامج إعداد",
+      body: "من Microsoft Store أو كمثبّت MSI أو كبرنامج إعداد",
       noteTitle: "إذا كان Windows يظهر تحذيرا",
       note: "FDownly لم يتم توقيعه بالرمز بعد، لذلك قد يحذرك Windows SmartScreen في المرة الأولى. حدد \"مزيد من المعلومات\"، ثم \"تشغيل على أي حال\".",
     },

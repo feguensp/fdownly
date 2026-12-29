@@ -30,6 +30,8 @@ export interface PlatformGroup {
   platform: string;
   icon: string;
   downloads: PlatformDownload[];
+  /** The app's page in the platform's store. */
+  storeUrl?: string;
   /** A command to run after installing, shown with `noteLabel` above it. */
   note?: string;
   noteLabel?: string;
@@ -37,7 +39,8 @@ export interface PlatformGroup {
 
 /**
  * Fetch latest release from GitHub API.
- * Read once while the site is built: rebuild the site after a release.
+ * Read while the site is built: rebuild the site after a release. The build
+ * first clears the saved response (scripts/clear-fetch-cache.mjs).
  */
 export async function getLatestRelease(): Promise<ReleaseInfo | null> {
   try {
@@ -53,7 +56,10 @@ export async function getLatestRelease(): Promise<ReleaseInfo | null> {
       }
     );
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`No release data: GitHub answered ${res.status}. Download links will point to GitHub.`);
+      return null;
+    }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const data: any = await res.json();
@@ -68,7 +74,8 @@ export async function getLatestRelease(): Promise<ReleaseInfo | null> {
         downloadCount: a.download_count as number,
       })),
     };
-  } catch {
+  } catch (error) {
+    console.warn("No release data: GitHub could not be reached.", error);
     return null;
   }
 }
@@ -87,6 +94,7 @@ export function getPlatformGroups(
     {
       platform: "Windows",
       icon: "windows",
+      storeUrl: siteConfig.microsoftStore,
       downloads: [
         {
           label: t.installer,

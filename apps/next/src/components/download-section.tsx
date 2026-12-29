@@ -12,6 +12,7 @@ import {
   IconExternalLink,
   IconBrandChrome,
   IconBrandFirefox,
+  IconMicrosoftStore,
   IconTerminal2,
   IconCopy,
   IconCheck,
@@ -146,6 +147,25 @@ export function DownloadSection({ release, forOS, compact = false }: DownloadSec
       {/* ──── Download cards for active OS ──── */}
       {activeGroup && (
         <div className="space-y-2">
+          {activeGroup.storeUrl && (
+            <Card className="group py-0 transition-colors hover:bg-selected">
+              <CardContent className="flex items-center gap-4 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg tile-slate">
+                  <IconMicrosoftStore className="h-6 w-6" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium">Microsoft Store</p>
+                  <p className="text-xs text-muted-foreground">{t.downloads.storeUpdates}</p>
+                </div>
+                <Button asChild size="sm" className="gap-1.5 shrink-0">
+                  <a href={activeGroup.storeUrl} target="_blank" rel="noopener">
+                    <IconExternalLink className="h-3.5 w-3.5" />
+                    {t.downloads.openStore}
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+          )}
           {activeGroup.downloads.map((dl, i) => (
             <Card
               key={i}

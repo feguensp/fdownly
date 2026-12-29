@@ -162,6 +162,8 @@ export const ptBR: Messages = {
     appImage: "AppImage",
     macNote: "Após a instalação, execute isto para que macOS deixe FDownly abrir:",
     copyCommand: "Comando copiar",
+    storeUpdates: "Atualiza automaticamente",
+    openStore: "Abrir a Store",
     notInRelease: "Não na versão mais recente. Veja todos os lançamentos em GitHub.",
     download: "Baixar",
     browserExtension: "Extensão do navegador",
@@ -181,7 +183,7 @@ export const ptBR: Messages = {
       `Baixe FDownly, o gerenciador de download gratuito e de código aberto para ${os}. Downloads paralelos que são retomados após uma falha.`,
     windows: {
       title: "FDownly por Windows",
-      body: "Como instalador MSI ou programa de configuração",
+      body: "Pela Microsoft Store, como instalador MSI ou como programa de instalação",
       noteTitle: "Se Windows mostrar um aviso",
       note: "O FDownly ainda não está assinado por código, portanto, o Windows SmartScreen pode avisá-lo na primeira vez. Selecione “Mais informações” e depois “Executar mesmo assim”.",
     },

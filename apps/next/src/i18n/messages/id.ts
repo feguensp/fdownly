@@ -162,6 +162,8 @@ export const id: Messages = {
     appImage: "Gambar Aplikasi",
     macNote: "Setelah menginstal, jalankan ini sehingga macOS membiarkan FDownly terbuka:",
     copyCommand: "Salin perintah",
+    storeUpdates: "Diperbarui secara otomatis",
+    openStore: "Buka Store",
     notInRelease: "Tidak di rilis terbaru. Lihat semua rilis di GitHub.",
     download: "Unduh",
     browserExtension: "Ekstensi peramban",
@@ -181,7 +183,7 @@ export const id: Messages = {
       `Unduh FDownly, pengelola unduhan sumber terbuka dan gratis untuk ${os}. Unduhan paralel yang dilanjutkan setelah terjadi kerusakan.`,
     windows: {
       title: "FDownly untuk Windows",
-      body: "Sebagai penginstal MSI atau program pengaturan",
+      body: "Dari Microsoft Store, sebagai penginstal MSI atau program penyiapan",
       noteTitle: "Jika Windows menunjukkan peringatan",
       note: "FDownly belum ditandatangani kodenya, jadi Windows SmartScreen mungkin memperingatkan Anda untuk pertama kalinya. Pilih “Info selengkapnya”, lalu “Tetap jalankan”.",
     },

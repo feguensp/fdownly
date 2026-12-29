@@ -7,7 +7,7 @@
  * colour follows `currentColor`.
  *
  * The free Hugeicons set has no Firefox, Edge, Linux or Rust logos, so those
- * four brand marks come from Tabler.
+ * four brand marks come from Tabler. The Microsoft Store mark is drawn here.
  */
 import { forwardRef, type SVGProps } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
@@ -107,6 +107,32 @@ function make(icon: IconSvgElement, name: string) {
   });
   C.displayName = name;
   return C;
+}
+
+/** The Microsoft Store bag: the outline follows the text, the panes keep their colours. */
+export function IconMicrosoftStore({ size = 24, strokeWidth = 1.8, ...rest }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden={rest["aria-label"] ? undefined : true}
+      {...rest}
+    >
+      <path
+        d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 7h18v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7Z"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path fill="#F25022" d="M8 10h3.5v3.5H8z" />
+      <path fill="#7FBA00" d="M12.5 10H16v3.5h-3.5z" />
+      <path fill="#00A4EF" d="M8 14.5h3.5V18H8z" />
+      <path fill="#FFB900" d="M12.5 14.5H16V18h-3.5z" />
+    </svg>
+  );
 }
 
 export const IconActivityHeartbeat = make(Activity01Icon, "IconActivityHeartbeat");

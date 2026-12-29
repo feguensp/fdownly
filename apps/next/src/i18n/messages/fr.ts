@@ -163,6 +163,8 @@ export const fr: Messages = {
     appImage: "AppImage",
     macNote: "Après l’installation, lancez cette commande pour que macOS autorise FDownly :",
     copyCommand: "Copier la commande",
+    storeUpdates: "Mises à jour automatiques",
+    openStore: "Ouvrir le Store",
     notInRelease: "Absent de la dernière version. Voir toutes les versions sur GitHub.",
     download: "Télécharger",
     browserExtension: "Extension de navigateur",
@@ -182,7 +184,7 @@ export const fr: Messages = {
       `Téléchargez FDownly, le gestionnaire de téléchargements libre et gratuit pour ${os}. Des téléchargements en parallèle qui reprennent après un plantage.`,
     windows: {
       title: "FDownly pour Windows",
-      body: "En installateur MSI ou en programme d’installation",
+      body: "Depuis le Microsoft Store, en installateur MSI ou en programme d’installation",
       noteTitle: "Si Windows affiche un avertissement",
       note: "FDownly n’a pas encore de signature de code : Windows SmartScreen peut vous avertir la première fois. Choisissez « Informations complémentaires », puis « Exécuter quand même ».",
     },

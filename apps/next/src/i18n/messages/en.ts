@@ -167,6 +167,8 @@ export const en = {
     appImage: "AppImage",
     macNote: "After installing, run this so macOS lets FDownly open:",
     copyCommand: "Copy command",
+    storeUpdates: "Updates automatically",
+    openStore: "Open Store",
     notInRelease: "Not in the latest release. See all releases on GitHub.",
     download: "Download",
     browserExtension: "Browser extension",
@@ -186,7 +188,7 @@ export const en = {
       `Download FDownly, the free, open-source download manager for ${os}. Parallel downloads that resume after a crash.`,
     windows: {
       title: "FDownly for Windows",
-      body: "As an MSI installer or a setup program",
+      body: "From the Microsoft Store, as an MSI installer or as a setup program",
       noteTitle: "If Windows shows a warning",
       note: "FDownly is not code-signed yet, so Windows SmartScreen may warn you the first time. Select “More info”, then “Run anyway”.",
     },

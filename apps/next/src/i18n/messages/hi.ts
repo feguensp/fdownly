@@ -162,6 +162,8 @@ export const hi: Messages = {
     appImage: "AppImage",
     macNote: "इंस्टॉल करने के बाद, इसे चलाएं ताकि macOS FDownly को खुलने दे:",
     copyCommand: "आदेश कॉपी करें",
+    storeUpdates: "अपने आप अपडेट होता है",
+    openStore: "Store खोलें",
     notInRelease: "नवीनतम रिलीज़ में नहीं. GitHub पर सभी रिलीज़ देखें।",
     download: "डाउनलोड करें",
     browserExtension: "ब्राउज़र एक्सटेंशन",
@@ -181,7 +183,7 @@ export const hi: Messages = {
       `FDownly डाउनलोड करें, ${os} के लिए निःशुल्क, ओपन-सोर्स डाउनलोड प्रबंधक। समानांतर डाउनलोड जो क्रैश के बाद फिर से शुरू हो जाते हैं।`,
     windows: {
       title: "Windows के लिए FDownly",
-      body: "MSI इंस्टॉलर या सेटअप प्रोग्राम के रूप में",
+      body: "Microsoft Store से, MSI इंस्टॉलर या सेटअप प्रोग्राम के रूप में",
       noteTitle: "यदि Windows एक चेतावनी दिखाता है",
       note: "FDownly अभी तक कोड-हस्ताक्षरित नहीं है, इसलिए Windows स्मार्टस्क्रीन आपको पहली बार चेतावनी दे सकता है। \"अधिक जानकारी\" चुनें, फिर \"फिर भी चलाएँ\" चुनें।",
     },

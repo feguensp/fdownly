@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "next dev",
 		"codegen": "node --import tsx scripts/generate-code-blocks.mts",
-		"prebuild": "node --import tsx scripts/generate-code-blocks.mts",
+		"prebuild": "node scripts/clear-fetch-cache.mjs && node --import tsx scripts/generate-code-blocks.mts",
 		"build": "next build && node --import tsx scripts/finalize-export.mts",
 		"start": "node scripts/serve-static.mjs",
 		"lint": "eslint src",

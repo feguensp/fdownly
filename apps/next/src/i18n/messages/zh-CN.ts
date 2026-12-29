@@ -162,6 +162,8 @@ export const zhCN: Messages = {
     appImage: "应用程序图像",
     macNote: "安装后，运行此命令，以便 macOS 让 FDownly 打开：",
     copyCommand: "复制命令",
+    storeUpdates: "自动更新",
+    openStore: "打开商店",
     notInRelease: "最新版本中没有。查看 GitHub 上的所有版本。",
     download: "下载",
     browserExtension: "浏览器扩展",
@@ -181,7 +183,7 @@ export const zhCN: Messages = {
       `下载 FDownly，${os} 的免费开源下载管理器。崩溃后恢复的并行下载。`,
     windows: {
       title: "FDownly 换 Windows",
-      body: "作为 MSI 安装程序或安装程序",
+      body: "通过 Microsoft Store、MSI 安装包或安装程序获取",
       noteTitle: "如果 Windows 显示警告",
       note: "FDownly 尚未经过代码签名，因此 Windows SmartScreen 可能会在第一时间向您发出警告。选择“更多信息”，然后选择“仍然运行”。",
     },

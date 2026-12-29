@@ -15,6 +15,7 @@ export const siteConfig = {
     issues: "https://github.com/feguensp/fdownly/issues",
     stars: "https://github.com/feguensp/fdownly/stargazers",
   },
+  microsoftStore: "https://apps.microsoft.com/detail/9NX4R7RXRKZ2",
   support: {
     kofi: "https://ko-fi.com/feguens",
   },
